@@ -1,0 +1,177 @@
+[
+  {
+    "id": "A01",
+    "question": "Why does the Transformer divide attention scores by the square root of the key dimension?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A02",
+    "question": "What is the purpose of residual connections in the original Transformer?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A03",
+    "question": "Why does BERT use the special CLS token?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A04",
+    "question": "What are the BERT Base and BERT Large model configurations?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A05",
+    "question": "How does RAG retrieve documents using dense passage retrieval?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A06",
+    "question": "What is the role of non-parametric memory in RAG?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A07",
+    "question": "Why can LoRA merge its learned weight updates into the pretrained weights?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A08",
+    "question": "How are the low-rank matrices initialized in LoRA?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A09",
+    "question": "Why is NormalFloat suitable for normally distributed neural network weights?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A10",
+    "question": "How do paged optimizers manage memory spikes in QLoRA?",
+    "category": "answerable",
+    "answerable": true,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A11",
+    "question": "How do I renew my driving licence?",
+    "category": "easy_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A12",
+    "question": "What ingredients are required to make tomato soup?",
+    "category": "easy_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A13",
+    "question": "What causes volcanic eruptions?",
+    "category": "easy_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A14",
+    "question": "How do I repair a leaking kitchen tap?",
+    "category": "easy_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A15",
+    "question": "Who won the 2026 FIFA World Cup?",
+    "category": "easy_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A16",
+    "question": "What ImageNet classification accuracy did QLoRA achieve?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A17",
+    "question": "What was the measured energy consumption in kilowatt-hours for training the original Transformer?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A18",
+    "question": "What was BERT's reported inference latency on a Raspberry Pi 5?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A19",
+    "question": "What BLEU score did the original Transformer achieve on English to Odia translation?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A20",
+    "question": "What was the reported accuracy of LoRA on the CIFAR-100 image classification benchmark?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A21",
+    "question": "What exact monetary cost in US dollars did the authors report for training BERT Large?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A22",
+    "question": "What were the results of applying the original RAG model to automated lung cancer diagnosis?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A23",
+    "question": "What was the performance of QLoRA on the HumanEval benchmark using a 2-bit NormalFloat base model?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A24",
+    "question": "What were the reported LoRA fine-tuning results on GPT-4?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  },
+  {
+    "id": "A25",
+    "question": "What was the measured inference throughput of BERT Large on an NVIDIA RTX 5090?",
+    "category": "hard_negative",
+    "answerable": false,
+    "label_status": "provisional"
+  }
+]

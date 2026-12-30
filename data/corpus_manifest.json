@@ -1,0 +1,176 @@
+{
+  "summary": {
+    "corpus_version": "v2",
+    "target_papers": 20,
+    "successful_papers": 20,
+    "existing_papers": 5,
+    "new_downloads": 15,
+    "failed_papers": 0,
+    "total_pages": 462,
+    "total_size_mib": 52.71314525604248,
+    "runtime_seconds": 58.13559059999989
+  },
+  "papers": [
+    {
+      "filename": "transformer.pdf",
+      "arxiv_id": "1706.03762",
+      "url": "https://arxiv.org/pdf/1706.03762",
+      "pages": 15,
+      "size_bytes": 2215244,
+      "status": "existing"
+    },
+    {
+      "filename": "bert.pdf",
+      "arxiv_id": "1810.04805",
+      "url": "https://arxiv.org/pdf/1810.04805",
+      "pages": 16,
+      "size_bytes": 775166,
+      "status": "existing"
+    },
+    {
+      "filename": "rag.pdf",
+      "arxiv_id": "2005.11401",
+      "url": "https://arxiv.org/pdf/2005.11401",
+      "pages": 19,
+      "size_bytes": 885323,
+      "status": "existing"
+    },
+    {
+      "filename": "lora.pdf",
+      "arxiv_id": "2106.09685",
+      "url": "https://arxiv.org/pdf/2106.09685",
+      "pages": 26,
+      "size_bytes": 1609513,
+      "status": "existing"
+    },
+    {
+      "filename": "qlora.pdf",
+      "arxiv_id": "2305.14314",
+      "url": "https://arxiv.org/pdf/2305.14314",
+      "pages": 26,
+      "size_bytes": 1065470,
+      "status": "existing"
+    },
+    {
+      "filename": "roformer.pdf",
+      "arxiv_id": "2104.09864",
+      "url": "https://arxiv.org/pdf/2104.09864",
+      "pages": 14,
+      "size_bytes": 599289,
+      "status": "downloaded"
+    },
+    {
+      "filename": "flashattention.pdf",
+      "arxiv_id": "2205.14135",
+      "url": "https://arxiv.org/pdf/2205.14135",
+      "pages": 34,
+      "size_bytes": 2630825,
+      "status": "downloaded"
+    },
+    {
+      "filename": "transformer_xl.pdf",
+      "arxiv_id": "1901.02860",
+      "url": "https://arxiv.org/pdf/1901.02860",
+      "pages": 20,
+      "size_bytes": 4570910,
+      "status": "downloaded"
+    },
+    {
+      "filename": "gpt3.pdf",
+      "arxiv_id": "2005.14165",
+      "url": "https://arxiv.org/pdf/2005.14165",
+      "pages": 75,
+      "size_bytes": 6768044,
+      "status": "downloaded"
+    },
+    {
+      "filename": "roberta.pdf",
+      "arxiv_id": "1907.11692",
+      "url": "https://arxiv.org/pdf/1907.11692",
+      "pages": 13,
+      "size_bytes": 209675,
+      "status": "downloaded"
+    },
+    {
+      "filename": "t5.pdf",
+      "arxiv_id": "1910.10683",
+      "url": "https://arxiv.org/pdf/1910.10683",
+      "pages": 67,
+      "size_bytes": 1190021,
+      "status": "downloaded"
+    },
+    {
+      "filename": "dpr.pdf",
+      "arxiv_id": "2004.04906",
+      "url": "https://arxiv.org/pdf/2004.04906",
+      "pages": 13,
+      "size_bytes": 383508,
+      "status": "downloaded"
+    },
+    {
+      "filename": "colbert.pdf",
+      "arxiv_id": "2004.12832",
+      "url": "https://arxiv.org/pdf/2004.12832",
+      "pages": 10,
+      "size_bytes": 4918165,
+      "status": "downloaded"
+    },
+    {
+      "filename": "realm.pdf",
+      "arxiv_id": "2002.08909",
+      "url": "https://arxiv.org/pdf/2002.08909",
+      "pages": 12,
+      "size_bytes": 419037,
+      "status": "downloaded"
+    },
+    {
+      "filename": "self_rag.pdf",
+      "arxiv_id": "2310.11511",
+      "url": "https://arxiv.org/pdf/2310.11511",
+      "pages": 30,
+      "size_bytes": 1405127,
+      "status": "downloaded"
+    },
+    {
+      "filename": "adalora.pdf",
+      "arxiv_id": "2303.10512",
+      "url": "https://arxiv.org/pdf/2303.10512",
+      "pages": 17,
+      "size_bytes": 668060,
+      "status": "downloaded"
+    },
+    {
+      "filename": "prefix_tuning.pdf",
+      "arxiv_id": "2101.00190",
+      "url": "https://arxiv.org/pdf/2101.00190",
+      "pages": 15,
+      "size_bytes": 1569113,
+      "status": "downloaded"
+    },
+    {
+      "filename": "adapterhub.pdf",
+      "arxiv_id": "2007.07779",
+      "url": "https://arxiv.org/pdf/2007.07779",
+      "pages": 9,
+      "size_bytes": 3064455,
+      "status": "downloaded"
+    },
+    {
+      "filename": "gptq.pdf",
+      "arxiv_id": "2210.17323",
+      "url": "https://arxiv.org/pdf/2210.17323",
+      "pages": 16,
+      "size_bytes": 521818,
+      "status": "downloaded"
+    },
+    {
+      "filename": "awq.pdf",
+      "arxiv_id": "2306.00978",
+      "url": "https://arxiv.org/pdf/2306.00978",
+      "pages": 15,
+      "size_bytes": 19804976,
+      "status": "downloaded"
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,707 @@
+[
+  {
+    "id": "I001",
+    "question": "What is the purpose of the position-wise feed-forward network in the original Transformer?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I002",
+    "question": "Why does the Transformer decoder use masked self-attention?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I003",
+    "question": "How are segment embeddings used to distinguish sentence pairs in BERT?",
+    "category": "single_document",
+    "expected_sources": [
+      "bert.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I004",
+    "question": "How does the original RAG model marginalize over retrieved documents?",
+    "category": "single_document",
+    "expected_sources": [
+      "rag.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I005",
+    "question": "How does LoRA initialize its two low-rank matrices?",
+    "category": "single_document",
+    "expected_sources": [
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I006",
+    "question": "Which Transformer weight matrices does the LoRA paper investigate adapting?",
+    "category": "single_document",
+    "expected_sources": [
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I007",
+    "question": "How does QLoRA use low-precision storage with higher-precision computation?",
+    "category": "single_document",
+    "expected_sources": [
+      "qlora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I008",
+    "question": "How does RoPE incorporate relative positional information into attention?",
+    "category": "single_document",
+    "expected_sources": [
+      "roformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I009",
+    "question": "What long-term decay property is discussed in the RoFormer paper?",
+    "category": "single_document",
+    "expected_sources": [
+      "roformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I010",
+    "question": "Why does FlashAttention recompute attention values during the backward pass?",
+    "category": "single_document",
+    "expected_sources": [
+      "flashattention.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I011",
+    "question": "How does FlashAttention avoid storing the full attention matrix in HBM?",
+    "category": "single_document",
+    "expected_sources": [
+      "flashattention.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I012",
+    "question": "How does Transformer-XL reuse hidden states from previous segments?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer_xl.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I013",
+    "question": "Why does Transformer-XL introduce a relative positional encoding scheme?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer_xl.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I014",
+    "question": "How is few-shot learning performed in GPT-3 without gradient updates?",
+    "category": "single_document",
+    "expected_sources": [
+      "gpt3.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I015",
+    "question": "What distinguishes zero-shot, one-shot and few-shot evaluation in GPT-3?",
+    "category": "single_document",
+    "expected_sources": [
+      "gpt3.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I016",
+    "question": "How does RoBERTa change the masking strategy used during BERT pretraining?",
+    "category": "single_document",
+    "expected_sources": [
+      "roberta.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I017",
+    "question": "What does RoBERTa report about removing next sentence prediction?",
+    "category": "single_document",
+    "expected_sources": [
+      "roberta.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I018",
+    "question": "How does T5 formulate different NLP tasks using a text-to-text framework?",
+    "category": "single_document",
+    "expected_sources": [
+      "t5.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I019",
+    "question": "How does the T5 span corruption objective use sentinel tokens?",
+    "category": "single_document",
+    "expected_sources": [
+      "t5.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I020",
+    "question": "How does DPR train its question and passage encoders using negative examples?",
+    "category": "single_document",
+    "expected_sources": [
+      "dpr.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I021",
+    "question": "What similarity function does DPR use to rank passages?",
+    "category": "single_document",
+    "expected_sources": [
+      "dpr.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I022",
+    "question": "Why does ColBERT introduce special query and document tokens?",
+    "category": "single_document",
+    "expected_sources": [
+      "colbert.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I023",
+    "question": "How does REALM incorporate a latent document retrieval variable into language model pretraining?",
+    "category": "single_document",
+    "expected_sources": [
+      "realm.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I024",
+    "question": "Why does REALM periodically refresh its document index?",
+    "category": "single_document",
+    "expected_sources": [
+      "realm.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I025",
+    "question": "What role do reflection tokens play in Self-RAG?",
+    "category": "single_document",
+    "expected_sources": [
+      "self_rag.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I026",
+    "question": "How does Self-RAG decide whether retrieval is necessary?",
+    "category": "single_document",
+    "expected_sources": [
+      "self_rag.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I027",
+    "question": "How does AdaLoRA allocate a parameter budget using importance scores?",
+    "category": "single_document",
+    "expected_sources": [
+      "adalora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I028",
+    "question": "How does Prefix-Tuning introduce trainable continuous prefixes while keeping model weights frozen?",
+    "category": "single_document",
+    "expected_sources": [
+      "prefix_tuning.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I029",
+    "question": "How does AdapterHub support sharing and reusing pretrained adapters?",
+    "category": "single_document",
+    "expected_sources": [
+      "adapterhub.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I030",
+    "question": "How does GPTQ use approximate second-order information during weight quantization?",
+    "category": "single_document",
+    "expected_sources": [
+      "gptq.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I031",
+    "question": "Contrast the positional encoding mechanisms used in the original Transformer and RoFormer.",
+    "category": "multi_document",
+    "expected_sources": [
+      "transformer.pdf",
+      "roformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I032",
+    "question": "How does Transformer-XL extend the original Transformer to model longer contexts?",
+    "category": "multi_document",
+    "expected_sources": [
+      "transformer.pdf",
+      "transformer_xl.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I033",
+    "question": "Compare the standard attention computation in the Transformer with FlashAttention's IO-aware implementation.",
+    "category": "multi_document",
+    "expected_sources": [
+      "transformer.pdf",
+      "flashattention.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I034",
+    "question": "Compare BERT and RoBERTa in terms of pretraining objectives and masking.",
+    "category": "multi_document",
+    "expected_sources": [
+      "bert.pdf",
+      "roberta.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I035",
+    "question": "Contrast BERT's encoder-based approach with T5's text-to-text framework.",
+    "category": "multi_document",
+    "expected_sources": [
+      "bert.pdf",
+      "t5.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I036",
+    "question": "Compare GPT-3's in-context learning with T5's task formulation and fine-tuning approach.",
+    "category": "multi_document",
+    "expected_sources": [
+      "gpt3.pdf",
+      "t5.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I037",
+    "question": "Compare DPR's single-vector passage representations with ColBERT's token-level representations.",
+    "category": "multi_document",
+    "expected_sources": [
+      "dpr.pdf",
+      "colbert.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I038",
+    "question": "How do REALM and DPR differ in their retrieval training objectives?",
+    "category": "multi_document",
+    "expected_sources": [
+      "realm.pdf",
+      "dpr.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I039",
+    "question": "Contrast the original RAG approach with Self-RAG's adaptive retrieval and reflection mechanism.",
+    "category": "multi_document",
+    "expected_sources": [
+      "rag.pdf",
+      "self_rag.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I040",
+    "question": "Compare the trainable components introduced by Prefix-Tuning and LoRA.",
+    "category": "multi_document",
+    "expected_sources": [
+      "prefix_tuning.pdf",
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I041",
+    "question": "How do AdapterHub's adapter modules differ from LoRA's low-rank weight updates?",
+    "category": "multi_document",
+    "expected_sources": [
+      "adapterhub.pdf",
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I042",
+    "question": "Compare the rank allocation strategies of AdaLoRA and standard LoRA.",
+    "category": "multi_document",
+    "expected_sources": [
+      "adalora.pdf",
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I043",
+    "question": "Compare QLoRA's quantized fine-tuning approach with GPTQ's post-training quantization approach.",
+    "category": "multi_document",
+    "expected_sources": [
+      "qlora.pdf",
+      "gptq.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I044",
+    "question": "Contrast QLoRA's NormalFloat representation with AWQ's activation-aware weight scaling.",
+    "category": "multi_document",
+    "expected_sources": [
+      "qlora.pdf",
+      "awq.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I045",
+    "question": "Compare how AWQ and GPTQ use calibration information to reduce quantization error.",
+    "category": "multi_document",
+    "expected_sources": [
+      "awq.pdf",
+      "gptq.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I046",
+    "question": "What exact training throughput did RoFormer achieve on an NVIDIA RTX 5090?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I047",
+    "question": "What accuracy did the original FlashAttention paper report on ImageNet using a Raspberry Pi 5?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I048",
+    "question": "What was the total electricity cost in Indian rupees for training GPT-3?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I049",
+    "question": "What BLEU score did T5 achieve on a Sanskrit-to-Odia translation benchmark?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I050",
+    "question": "What was the exact latency of DPR on an Apple M5 processor?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I051",
+    "question": "What clinical diagnostic accuracy did Self-RAG achieve for pancreatic cancer?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I052",
+    "question": "What accuracy did AdaLoRA achieve when fine-tuning GPT-5.6?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I053",
+    "question": "What benchmark results did the original AdapterHub paper report for adapters trained on Llama 4?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I054",
+    "question": "What was the measured GPTQ inference throughput on an NVIDIA RTX 6090?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I055",
+    "question": "What battery consumption in milliamp-hours did the AWQ paper report for an iPhone 17?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I056",
+    "question": "How do I repair a leaking kitchen tap?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I057",
+    "question": "What are the rules for applying for an Indian passport?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I058",
+    "question": "How do plants absorb water through their roots?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I059",
+    "question": "How is a traditional chocolate mousse prepared?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  },
+  {
+    "id": "I060",
+    "question": "What causes ocean tides?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": null,
+    "label_status": "provisional"
+  }
+]

@@ -1,0 +1,212 @@
+[
+  {
+    "id": "Q01",
+    "question": "What is the purpose of multi-head attention?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q02",
+    "question": "Why does the Transformer use positional encoding?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q03",
+    "question": "How does scaled dot-product attention work?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q04",
+    "question": "What is masked language modeling in BERT?",
+    "category": "single_document",
+    "expected_sources": [
+      "bert.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q05",
+    "question": "What is the purpose of next sentence prediction in BERT?",
+    "category": "single_document",
+    "expected_sources": [
+      "bert.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q06",
+    "question": "How does BERT learn bidirectional representations?",
+    "category": "single_document",
+    "expected_sources": [
+      "bert.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q07",
+    "question": "How does RAG combine parametric and non-parametric memory?",
+    "category": "single_document",
+    "expected_sources": [
+      "rag.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q08",
+    "question": "What is the difference between RAG-Sequence and RAG-Token?",
+    "category": "single_document",
+    "expected_sources": [
+      "rag.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q09",
+    "question": "How does RAG improve knowledge-intensive NLP tasks?",
+    "category": "single_document",
+    "expected_sources": [
+      "rag.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q10",
+    "question": "How does LoRA reduce trainable parameters?",
+    "category": "single_document",
+    "expected_sources": [
+      "lora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q11",
+    "question": "Why does LoRA introduce no additional inference latency?",
+    "category": "single_document",
+    "expected_sources": [
+      "lora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q12",
+    "question": "How does the rank of LoRA affect the number of trainable parameters?",
+    "category": "single_document",
+    "expected_sources": [
+      "lora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q13",
+    "question": "What is the purpose of 4-bit NormalFloat in QLoRA?",
+    "category": "single_document",
+    "expected_sources": [
+      "qlora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q14",
+    "question": "How does double quantization reduce memory consumption in QLoRA?",
+    "category": "single_document",
+    "expected_sources": [
+      "qlora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q15",
+    "question": "Why does QLoRA use paged optimizers?",
+    "category": "single_document",
+    "expected_sources": [
+      "qlora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q16",
+    "question": "How does QLoRA differ from LoRA?",
+    "category": "multi_document",
+    "expected_sources": [
+      "lora.pdf",
+      "qlora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q17",
+    "question": "Compare the original Transformer architecture with BERT's encoder architecture.",
+    "category": "multi_document",
+    "expected_sources": [
+      "transformer.pdf",
+      "bert.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q18",
+    "question": "Compare the memory efficiency techniques used by LoRA and QLoRA.",
+    "category": "multi_document",
+    "expected_sources": [
+      "lora.pdf",
+      "qlora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q19",
+    "question": "How do RAG and LoRA differ in adapting pretrained language models to downstream tasks?",
+    "category": "multi_document",
+    "expected_sources": [
+      "rag.pdf",
+      "lora.pdf"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "Q20",
+    "question": "What is the recipe for chocolate cake?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false
+  },
+  {
+    "id": "Q21",
+    "question": "What is the current price of Bitcoin?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false
+  },
+  {
+    "id": "Q22",
+    "question": "What are the symptoms of dengue fever?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false
+  },
+  {
+    "id": "Q23",
+    "question": "What is the capital of Australia?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false
+  },
+  {
+    "id": "Q24",
+    "question": "How do I prepare vegetable biryani?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false
+  }
+]

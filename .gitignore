@@ -1,0 +1,47 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.env.*
+.vscode/
+data/papers/
+data/processed/
+models/
+.cache/
+*.faiss
+*.gguf
+*.safetensors
+data/benchmarks/
+
+# Local backup archives
+*.zip
+
+# Streamlit credentials
+.streamlit/secrets.toml
+
+# Python testing artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE and operating system files
+.idea/
+.DS_Store
+Thumbs.db
+
+# Allow the public environment template
+!.env.example
+
+_archive/
+
+# Private evaluation artifacts
+data/evaluation/*
+!data/evaluation/questions.json
+!data/evaluation/independent_questions.json
+!data/evaluation/annotated_questions.json
+!data/evaluation/abstention_questions.json
+!data/evaluation/final_holdout.json
+
+# Local exploratory notebooks
+notebooks/

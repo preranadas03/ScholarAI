@@ -1,0 +1,337 @@
+[
+  {
+    "id": "F001",
+    "question": "What trade-off did the original Transformer report when using label smoothing?",
+    "category": "single_document",
+    "answerable": true,
+    "expected_sources": [
+      "transformer.pdf"
+    ],
+    "expected_evidence": [
+      "transformer.pdf_p8_c1"
+    ],
+    "reference_answer": "Label smoothing of 0.1 worsened perplexity but improved accuracy and BLEU.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F002",
+    "question": "How does BERT score candidate answer spans in SQuAD?",
+    "category": "single_document",
+    "answerable": true,
+    "expected_sources": [
+      "bert.pdf"
+    ],
+    "expected_evidence": [
+      "bert.pdf_p6_c5",
+      "bert.pdf_p6_c6"
+    ],
+    "reference_answer": "BERT learns start and end vectors, scores token positions using dot products, and selects the highest-scoring span with its end position at or after its start.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F003",
+    "question": "How did the GPT-3 researchers handle benchmark results affected by data contamination?",
+    "category": "single_document",
+    "answerable": true,
+    "expected_sources": [
+      "gpt3.pdf"
+    ],
+    "expected_evidence": [
+      "gpt3.pdf_p6_c0"
+    ],
+    "reference_answer": "They investigated contamination and identified potentially inflated results, either excluding affected results or marking them with an asterisk according to severity.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F004",
+    "question": "What deduplication and language filtering rules were used to construct T5's C4 corpus?",
+    "category": "single_document",
+    "answerable": true,
+    "expected_sources": [
+      "t5.pdf"
+    ],
+    "expected_evidence": [
+      "t5.pdf_p6_c4"
+    ],
+    "reference_answer": "Repeated three-sentence spans were deduplicated and pages were retained only when classified as English with probability at least 0.99.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F005",
+    "question": "Why does Prefix-Tuning reparameterize its trainable prefix during optimization?",
+    "category": "single_document",
+    "answerable": true,
+    "expected_sources": [
+      "prefix_tuning.pdf"
+    ],
+    "expected_evidence": [
+      "prefix_tuning.pdf_p4_c6",
+      "prefix_tuning.pdf_p5_c0"
+    ],
+    "reference_answer": "Direct prefix optimization was unstable and reduced performance. An MLP-based reparameterization improves optimization; the extra parameters can be discarded after training.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F006",
+    "question": "Why does AdaLoRA introduce an orthogonality penalty?",
+    "category": "single_document",
+    "answerable": true,
+    "expected_sources": [
+      "adalora.pdf"
+    ],
+    "expected_evidence": [
+      "adalora.pdf_p3_c2"
+    ],
+    "reference_answer": "Its SVD-like update uses left and right singular-vector matrices, whose orthogonality is encouraged through a penalty in the training objective.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F007",
+    "question": "Why does ColBERT remove punctuation embeddings from its document representations?",
+    "category": "single_document",
+    "answerable": true,
+    "expected_sources": [
+      "colbert.pdf"
+    ],
+    "expected_evidence": [
+      "colbert.pdf_p4_c10"
+    ],
+    "reference_answer": "Filtering punctuation reduces the number of stored document embeddings because the authors hypothesized those embeddings were unnecessary for retrieval effectiveness.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F008",
+    "question": "Which architectural components can be configured dynamically in AdapterHub?",
+    "category": "single_document",
+    "answerable": true,
+    "expected_sources": [
+      "adapterhub.pdf"
+    ],
+    "expected_evidence": [
+      "adapterhub.pdf_p4_c6"
+    ],
+    "reference_answer": "AdapterHub supports configurable placement of new weights, residual connections, and layer normalization.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F009",
+    "question": "Compare RAG and REALM in how they maintain the document index during training.",
+    "category": "multi_document",
+    "answerable": true,
+    "expected_sources": [
+      "rag.pdf",
+      "realm.pdf"
+    ],
+    "expected_evidence": [
+      "rag.pdf_p4_c0",
+      "realm.pdf_p4_c6"
+    ],
+    "reference_answer": "RAG keeps the document encoder and index fixed while fine-tuning its query encoder and generator. REALM periodically refreshes the document index through asynchronous re-embedding.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F010",
+    "question": "Compare the tokenization vocabularies used by BERT and RoBERTa.",
+    "category": "multi_document",
+    "answerable": true,
+    "expected_sources": [
+      "bert.pdf",
+      "roberta.pdf"
+    ],
+    "expected_evidence": [
+      "bert.pdf_p4_c1",
+      "roberta.pdf_p6_c2",
+      "roberta.pdf_p6_c3"
+    ],
+    "reference_answer": "BERT uses a 30,000-token WordPiece vocabulary. RoBERTa adopts a roughly 50,000-unit byte-level BPE vocabulary that can encode arbitrary input text without unknown tokens.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F011",
+    "question": "Compare how FlashAttention and Transformer-XL enable processing longer sequences.",
+    "category": "multi_document",
+    "answerable": true,
+    "expected_sources": [
+      "flashattention.pdf",
+      "transformer_xl.pdf"
+    ],
+    "expected_evidence": [
+      "flashattention.pdf_p1_c2",
+      "flashattention.pdf_p1_c3",
+      "transformer_xl.pdf_p1_c1"
+    ],
+    "reference_answer": "FlashAttention reduces memory traffic through IO-aware tiling. Transformer-XL extends effective context through segment-level recurrence and relative positional encoding.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F012",
+    "question": "Contrast the parameter-efficiency mechanisms used by AdaLoRA and QLoRA.",
+    "category": "multi_document",
+    "answerable": true,
+    "expected_sources": [
+      "adalora.pdf",
+      "qlora.pdf"
+    ],
+    "expected_evidence": [
+      "adalora.pdf_p1_c2",
+      "qlora.pdf_p1_c1"
+    ],
+    "reference_answer": "AdaLoRA dynamically allocates low-rank adaptation capacity using importance-guided singular-value pruning. QLoRA trains low-rank adapters through a frozen four-bit quantized model.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F013",
+    "question": "Compare what AdapterHub and Prefix-Tuning retain as task-specific artifacts after training.",
+    "category": "multi_document",
+    "answerable": true,
+    "expected_sources": [
+      "adapterhub.pdf",
+      "prefix_tuning.pdf"
+    ],
+    "expected_evidence": [
+      "adapterhub.pdf_p4_c3",
+      "prefix_tuning.pdf_p5_c0"
+    ],
+    "reference_answer": "AdapterHub extracts and shares trained adapter weights. Prefix-Tuning saves the learned prefix and can discard its training-time reparameterization parameters.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F014",
+    "question": "Compare how Self-RAG and REALM learn retrieval-related behaviour during training.",
+    "category": "multi_document",
+    "answerable": true,
+    "expected_sources": [
+      "realm.pdf",
+      "self_rag.pdf"
+    ],
+    "expected_evidence": [
+      "self_rag.pdf_p2_c6",
+      "self_rag.pdf_p1_c7",
+      "realm.pdf_p1_c1"
+    ],
+    "reference_answer": "Self-RAG learns from examples augmented with retrieval and critique reflection tokens produced by a critic. REALM learns retrieval from masked-language-modeling supervision.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F015",
+    "question": "Compare how AWQ and FlashAttention address hardware efficiency.",
+    "category": "multi_document",
+    "answerable": true,
+    "expected_sources": [
+      "awq.pdf",
+      "flashattention.pdf"
+    ],
+    "expected_evidence": [
+      "awq.pdf_p1_c2",
+      "flashattention.pdf_p1_c2"
+    ],
+    "reference_answer": "AWQ uses activation-aware scaling to improve low-bit weight quantization without hardware-inefficient mixed precision. FlashAttention reduces transfers between GPU HBM and on-chip SRAM using tiled exact attention.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F016",
+    "question": "Compare how GPT-3 and T5 improve the quality of Common Crawl training text.",
+    "category": "multi_document",
+    "answerable": true,
+    "expected_sources": [
+      "gpt3.pdf",
+      "t5.pdf"
+    ],
+    "expected_evidence": [
+      "gpt3.pdf_p8_c7",
+      "gpt3.pdf_p8_c8",
+      "t5.pdf_p6_c2",
+      "t5.pdf_p6_c4"
+    ],
+    "reference_answer": "GPT-3 filters Common Crawl using similarity to high-quality reference corpora, performs fuzzy document deduplication, and supplements the training mix. T5 constructs C4 through heuristic text cleaning, repeated-span removal, and English-language filtering.",
+    "label_status": "AI_annotated_pending_human_review"
+  },
+  {
+    "id": "F017",
+    "question": "What BLEU score did RoFormer report for Icelandic-to-Swahili translation?",
+    "category": "hard_negative",
+    "answerable": false,
+    "expected_sources": [],
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "screened_term": "Icelandic",
+    "label_status": "negative_screened_pending_review"
+  },
+  {
+    "id": "F018",
+    "question": "What peak GPU memory did FlashAttention report on an Intel Arc A770?",
+    "category": "hard_negative",
+    "answerable": false,
+    "expected_sources": [],
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "screened_term": "Arc A770",
+    "label_status": "negative_screened_pending_review"
+  },
+  {
+    "id": "F019",
+    "question": "What retrieval Recall@20 did DPR report on a Bengali version of Natural Questions?",
+    "category": "hard_negative",
+    "answerable": false,
+    "expected_sources": [],
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "screened_term": "Bengali",
+    "label_status": "negative_screened_pending_review"
+  },
+  {
+    "id": "F020",
+    "question": "What macro F1 score did AdapterHub report for ECG arrhythmia classification?",
+    "category": "hard_negative",
+    "answerable": false,
+    "expected_sources": [],
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "screened_term": "arrhythmia",
+    "label_status": "negative_screened_pending_review"
+  },
+  {
+    "id": "F021",
+    "question": "How does the escapement in a mechanical clock regulate its movement?",
+    "category": "out_of_domain",
+    "answerable": false,
+    "expected_sources": [],
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "screened_term": "escapement",
+    "label_status": "negative_screened_pending_review"
+  },
+  {
+    "id": "F022",
+    "question": "How should a sourdough starter be maintained?",
+    "category": "out_of_domain",
+    "answerable": false,
+    "expected_sources": [],
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "screened_term": "sourdough",
+    "label_status": "negative_screened_pending_review"
+  },
+  {
+    "id": "F023",
+    "question": "How does photosynthesis convert sunlight into chemical energy?",
+    "category": "out_of_domain",
+    "answerable": false,
+    "expected_sources": [],
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "screened_term": "photosynthesis",
+    "label_status": "negative_screened_pending_review"
+  },
+  {
+    "id": "F024",
+    "question": "How does composting transform food scraps into soil amendment?",
+    "category": "out_of_domain",
+    "answerable": false,
+    "expected_sources": [],
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "screened_term": "composting",
+    "label_status": "negative_screened_pending_review"
+  }
+]
