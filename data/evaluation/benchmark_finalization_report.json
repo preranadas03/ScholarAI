@@ -1,0 +1,81 @@
+{
+  "finalized_at": "2026-12-31T06:36:27.716950+00:00",
+  "review_method": "AI-assisted manual annotation review",
+  "input_hashes": {
+    "annotated_questions": "461347242a62b1ba76331398a6b650a1599dfd15bbd1bcf0fd90ea6d1477707c",
+    "annotation_reviews": "11e971d942e915416754f91afd61aea4881ed1d107a7381b7fb0554d7d59d70d",
+    "validated_chunks": "ccb4e5137cde298dc2771103e34103f29e018b291773cf84e1bc8c9904ffd297"
+  },
+  "total_questions": 60,
+  "reviewed_questions": 60,
+  "review_coverage": 1.0,
+  "approved_without_correction": 58,
+  "corrected_questions": 2,
+  "answerable_questions": 45,
+  "unanswerable_questions": 15,
+  "category_distribution": {
+    "single_document": 30,
+    "multi_document": 15,
+    "hard_negative": 10,
+    "out_of_domain": 5
+  },
+  "label_status_distribution": {
+    "ai_assisted_review_approved": 58,
+    "ai_assisted_review_corrected": 2
+  },
+  "development_overlap_ids": [
+    "I005",
+    "I056"
+  ],
+  "evidence_references_before": 136,
+  "evidence_references_after": 138,
+  "applied_corrections": [
+    {
+      "question_id": "I023",
+      "reason": "Establishes joint optimization of the retriever and knowledge-augmented encoder.",
+      "evidence_before": [
+        "realm.pdf_p3_c3",
+        "realm.pdf_p3_c4",
+        "realm.pdf_p3_c7"
+      ],
+      "evidence_after": [
+        "realm.pdf_p3_c3",
+        "realm.pdf_p3_c4",
+        "realm.pdf_p3_c7",
+        "realm.pdf_p4_c3"
+      ],
+      "added_evidence": [
+        "realm.pdf_p4_c3"
+      ]
+    },
+    {
+      "question_id": "I044",
+      "reason": "Explicitly establishes AWQ's equivalent transformation for salient weight channels.",
+      "evidence_before": [
+        "qlora.pdf_p4_c3",
+        "qlora.pdf_p2_c3",
+        "awq.pdf_p2_c1",
+        "awq.pdf_p2_c2"
+      ],
+      "evidence_after": [
+        "qlora.pdf_p4_c3",
+        "qlora.pdf_p2_c3",
+        "awq.pdf_p2_c1",
+        "awq.pdf_p2_c2",
+        "awq.pdf_p1_c2"
+      ],
+      "added_evidence": [
+        "awq.pdf_p1_c2"
+      ]
+    }
+  ],
+  "validation_passed": true,
+  "limitations": [
+    "Reviews were AI-assisted, not independently annotated.",
+    "Negative labels rely on targeted corpus screening.",
+    "Evidence IDs depend on the current chunking configuration.",
+    "Development overlap flags require subsequent verification.",
+    "Evidence corrections have not undergone independent review."
+  ],
+  "output_hash": "cb914a2749dbb5638119e3a31768de9e70e79805ad73305237b554f7eed25965"
+}

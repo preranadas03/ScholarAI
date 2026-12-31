@@ -45,3 +45,8 @@ data/evaluation/*
 
 # Local exploratory notebooks
 notebooks/
+
+# ScholarAI 2.0 - Reviewed benchmark artifacts
+!data/evaluation/annotation_reviews.json
+!data/evaluation/reviewed_questions.json
+!data/evaluation/benchmark_finalization_report.json

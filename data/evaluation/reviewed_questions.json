@@ -1,0 +1,1010 @@
+[
+  {
+    "id": "I001",
+    "question": "What is the purpose of the position-wise feed-forward network in the original Transformer?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "transformer.pdf_p5_c3"
+    ],
+    "reference_answer": "Each encoder and decoder layer uses a position-wise fully connected network after the attention sublayer. It independently applies the same two linear transformations with a ReLU between them to each token position, giving a nonlinear transformation of each position's features. Different layers have different parameters.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I002",
+    "question": "Why does the Transformer decoder use masked self-attention?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "transformer.pdf_p3_c2",
+      "transformer.pdf_p5_c2"
+    ],
+    "reference_answer": "Masking prevents a decoder position from seeing future output tokens. Together with shifted output embeddings, this ensures that prediction at position i depends only on earlier known outputs, preserving autoregressive generation.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I003",
+    "question": "How are segment embeddings used to distinguish sentence pairs in BERT?",
+    "category": "single_document",
+    "expected_sources": [
+      "bert.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "bert.pdf_p4_c1",
+      "bert.pdf_p5_c0"
+    ],
+    "reference_answer": "BERT packs two sentences into one sequence, separates them with [SEP], and adds a learned sentence-A or sentence-B embedding to each token. The segment embedding is summed with token and position embeddings.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I004",
+    "question": "How does the original RAG model marginalize over retrieved documents?",
+    "category": "single_document",
+    "expected_sources": [
+      "rag.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "rag.pdf_p3_c1",
+      "rag.pdf_p3_c2"
+    ],
+    "reference_answer": "RAG approximates marginalization over latent documents using the top K retrieved passages and their retrieval probabilities. RAG-Sequence weights and sums document-conditioned probabilities for the whole output sequence; RAG-Token weights and sums next-token probabilities at every generation step, allowing different documents to contribute to different tokens.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I005",
+    "question": "How does LoRA initialize its two low-rank matrices?",
+    "category": "single_document",
+    "expected_sources": [
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "lora.pdf_p4_c4"
+    ],
+    "reference_answer": "Matrix A is initialized randomly using a Gaussian distribution, and matrix B is initialized to zero. The product BA therefore starts at zero, so the low-rank update initially leaves the pretrained weights unchanged.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Near-duplicate of development question A08 (LoRA initialization). Exclude from the primary held-out score.",
+    "development_overlap": true
+  },
+  {
+    "id": "I006",
+    "question": "Which Transformer weight matrices does the LoRA paper investigate adapting?",
+    "category": "single_document",
+    "expected_sources": [
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "lora.pdf_p5_c1",
+      "lora.pdf_p10_c1",
+      "lora.pdf_p10_c3",
+      "lora.pdf_p6_c8"
+    ],
+    "reference_answer": "The original experiments investigate the query, key, value and output projection matrices Wq, Wk, Wv and Wo in self-attention, individually and in combinations. Most experiments adapt Wq and Wv; the MLP weights are frozen.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I007",
+    "question": "How does QLoRA use low-precision storage with higher-precision computation?",
+    "category": "single_document",
+    "expected_sources": [
+      "qlora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "qlora.pdf_p4_c2",
+      "qlora.pdf_p5_c7"
+    ],
+    "reference_answer": "QLoRA stores the frozen pretrained weights in low precision, typically 4-bit NormalFloat. When a weight tensor is used it is dequantized to BF16 for matrix multiplication and forward/backward computation. Weight gradients are computed only for the trainable BF16 LoRA parameters.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I008",
+    "question": "How does RoPE incorporate relative positional information into attention?",
+    "category": "single_document",
+    "expected_sources": [
+      "roformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "roformer.pdf_p2_c3",
+      "roformer.pdf_p4_c3",
+      "roformer.pdf_p5_c2"
+    ],
+    "reference_answer": "RoPE uses position-dependent rotations of query and key representations. In their dot product, the two rotations combine into a rotation depending on their positional difference, making the attention score explicitly sensitive to relative position while each vector is encoded using its absolute position.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I009",
+    "question": "What long-term decay property is discussed in the RoFormer paper?",
+    "category": "single_document",
+    "expected_sources": [
+      "roformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "roformer.pdf_p5_c4",
+      "roformer.pdf_p8_c2"
+    ],
+    "reference_answer": "For the specified rotation frequencies, the paper derives a distance-dependent decay of an upper bound on the query-key inner product. This supports the intuition that distant tokens tend to have weaker interactions; it is not a guarantee that every individual attention weight decreases monotonically.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I010",
+    "question": "Why does FlashAttention recompute attention values during the backward pass?",
+    "category": "single_document",
+    "expected_sources": [
+      "flashattention.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "flashattention.pdf_p5_c2",
+      "flashattention.pdf_p5_c3"
+    ],
+    "reference_answer": "Instead of saving quadratic-size attention intermediates for backpropagation, FlashAttention stores the output and softmax normalization statistics, then reconstructs attention blocks in on-chip SRAM during the backward pass. This trades extra arithmetic for substantially less high-bandwidth-memory traffic and less storage; the reduced memory traffic can also speed up execution.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I011",
+    "question": "How does FlashAttention avoid storing the full attention matrix in HBM?",
+    "category": "single_document",
+    "expected_sources": [
+      "flashattention.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "flashattention.pdf_p2_c3",
+      "flashattention.pdf_p5_c1",
+      "flashattention.pdf_p5_c4"
+    ],
+    "reference_answer": "FlashAttention tiles Q, K and V into blocks sized for on-chip SRAM. It computes blockwise softmax using running normalization statistics and combines partial outputs incrementally, fusing attention operations so the full score and probability matrices need not be written to HBM.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I012",
+    "question": "How does Transformer-XL reuse hidden states from previous segments?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer_xl.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "transformer_xl.pdf_p3_c4",
+      "transformer_xl.pdf_p4_c3"
+    ],
+    "reference_answer": "Transformer-XL caches hidden-state sequences from prior segments and uses them as additional context for the current segment. Cached states are fixed during training so gradients stay within a segment, but information passes across segments. The memory can include several previous segments.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I013",
+    "question": "Why does Transformer-XL introduce a relative positional encoding scheme?",
+    "category": "single_document",
+    "expected_sources": [
+      "transformer_xl.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "transformer_xl.pdf_p4_c5",
+      "transformer_xl.pdf_p4_c6",
+      "transformer_xl.pdf_p5_c0"
+    ],
+    "reference_answer": "Reusing states with absolute positions reset in each segment would make tokens in different segments at the same local position ambiguous. Transformer-XL injects relative distances into attention scores, allowing queries to distinguish cached states by their true separation and enabling coherent state reuse.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I014",
+    "question": "How is few-shot learning performed in GPT-3 without gradient updates?",
+    "category": "single_document",
+    "expected_sources": [
+      "gpt3.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "gpt3.pdf_p6_c6"
+    ],
+    "reference_answer": "At inference, GPT-3 is conditioned on several demonstrations consisting of task inputs and desired completions, followed by a new input whose completion it generates. Its parameters are not updated; adaptation occurs through the examples supplied in the context window.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I015",
+    "question": "What distinguishes zero-shot, one-shot and few-shot evaluation in GPT-3?",
+    "category": "single_document",
+    "expected_sources": [
+      "gpt3.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "gpt3.pdf_p6_c6",
+      "gpt3.pdf_p6_c8",
+      "gpt3.pdf_p7_c1"
+    ],
+    "reference_answer": "Zero-shot provides a task instruction without demonstrations; one-shot allows one demonstration plus an instruction; few-shot conditions on several demonstrations. All are inference-time settings without weight updates.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I016",
+    "question": "How does RoBERTa change the masking strategy used during BERT pretraining?",
+    "category": "single_document",
+    "expected_sources": [
+      "roberta.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "roberta.pdf_p4_c2",
+      "roberta.pdf_p4_c3",
+      "roberta.pdf_p4_c4"
+    ],
+    "reference_answer": "Original BERT precomputes masking patterns during preprocessing and repeats them across epochs. RoBERTa generates a fresh masking pattern each time a sequence enters training. In its comparison, dynamic masking is comparable to or slightly better than static masking and is adopted for subsequent experiments.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I017",
+    "question": "What does RoBERTa report about removing next sentence prediction?",
+    "category": "single_document",
+    "expected_sources": [
+      "roberta.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "roberta.pdf_p5_c0",
+      "roberta.pdf_p5_c3",
+      "roberta.pdf_p6_c5"
+    ],
+    "reference_answer": "RoBERTa reports that removing the next-sentence-prediction loss while using contiguous full sentences or document-based inputs matches or slightly improves downstream results in its experiments. It therefore omits NSP in the final training recipe. The comparison also changes the input format, so it is not a universal isolated proof that NSP is harmful.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I018",
+    "question": "How does T5 formulate different NLP tasks using a text-to-text framework?",
+    "category": "single_document",
+    "expected_sources": [
+      "t5.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "t5.pdf_p2_c6",
+      "t5.pdf_p8_c3",
+      "t5.pdf_p8_c4"
+    ],
+    "reference_answer": "T5 expresses each task as text input followed by text output, using a task-specific textual prefix to identify the task. For example, translation produces translated text and classification produces a label word. The common format permits a shared model and maximum-likelihood training objective across tasks.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I019",
+    "question": "How does the T5 span corruption objective use sentinel tokens?",
+    "category": "single_document",
+    "expected_sources": [
+      "t5.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "t5.pdf_p13_c2"
+    ],
+    "reference_answer": "In T5's span-corruption objective, consecutive dropped tokens are replaced with a single unique sentinel token in the input. The target contains the removed spans in order, separated by the matching sentinels, and ends with a final sentinel. This requires predicting only the removed content rather than the entire input.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I020",
+    "question": "How does DPR train its question and passage encoders using negative examples?",
+    "category": "single_document",
+    "expected_sources": [
+      "dpr.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "dpr.pdf_p3_c8",
+      "dpr.pdf_p3_c6",
+      "dpr.pdf_p6_c3"
+    ],
+    "reference_answer": "DPR trains the question and passage encoders so that a relevant passage has a higher similarity to its question than irrelevant passages. It minimizes the negative log likelihood of the positive passage among positive and negative candidates. Its best configuration pools positives from other questions in the same batch as negatives and adds a hard BM25 negative.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I021",
+    "question": "What similarity function does DPR use to rank passages?",
+    "category": "single_document",
+    "expected_sources": [
+      "dpr.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "dpr.pdf_p3_c0"
+    ],
+    "reference_answer": "DPR embeds a question and a passage with separate encoders, then ranks passages by the inner product of the question and passage vectors.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I022",
+    "question": "Why does ColBERT introduce special query and document tokens?",
+    "category": "single_document",
+    "expected_sources": [
+      "colbert.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "colbert.pdf_p4_c5",
+      "colbert.pdf_p5_c7"
+    ],
+    "reference_answer": "ColBERT shares a BERT model for the query and document encoders. It prepends a learned [Q] marker to queries and [D] to documents so that the shared encoder can distinguish the two kinds of input.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I023",
+    "question": "How does REALM incorporate a latent document retrieval variable into language model pretraining?",
+    "category": "single_document",
+    "expected_sources": [
+      "realm.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "realm.pdf_p3_c3",
+      "realm.pdf_p3_c4",
+      "realm.pdf_p3_c7",
+      "realm.pdf_p4_c3"
+    ],
+    "reference_answer": "In pretraining, REALM predicts masked tokens from the input and a retrieved document. Document z is a latent variable: its retrieval probability p(z|x) weights the conditional prediction probability p(y|x,z), and these products are marginalized across documents. The retrieval and prediction components thereby train together.",
+    "label_status": "ai_assisted_review_corrected",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I024",
+    "question": "Why does REALM periodically refresh its document index?",
+    "category": "single_document",
+    "expected_sources": [
+      "realm.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "realm.pdf_p4_c5",
+      "realm.pdf_p4_c6"
+    ],
+    "reference_answer": "As REALM updates its document encoder, the precomputed embeddings and MIPS index become stale. It periodically rebuilds the document index asynchronously, and recomputes retrieval scores for the selected top-K documents with current parameters, allowing training to continue while keeping retrieval reasonably consistent.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I025",
+    "question": "What role do reflection tokens play in Self-RAG?",
+    "category": "single_document",
+    "expected_sources": [
+      "self_rag.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "self_rag.pdf_p1_c7",
+      "self_rag.pdf_p4_c0",
+      "self_rag.pdf_p4_c7"
+    ],
+    "reference_answer": "Self-RAG augments the language-model vocabulary with retrieval and critique tokens. Retrieve controls when to call the retriever; the critique tokens assess passage relevance, whether the generated content is supported, and output usefulness. The generator learns to produce these tokens itself at inference.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I026",
+    "question": "How does Self-RAG decide whether retrieval is necessary?",
+    "category": "single_document",
+    "expected_sources": [
+      "self_rag.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "self_rag.pdf_p1_c7",
+      "self_rag.pdf_p6_c2"
+    ],
+    "reference_answer": "Given the input and generation so far, Self-RAG predicts a Retrieve token to decide whether external evidence would help. It retrieves on demand, and can alternatively compare the normalized probability of Retrieve=Yes against a chosen threshold.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I027",
+    "question": "How does AdaLoRA allocate a parameter budget using importance scores?",
+    "category": "single_document",
+    "expected_sources": [
+      "adalora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "adalora.pdf_p3_c4",
+      "adalora.pdf_p5_c0",
+      "adalora.pdf_p5_c4",
+      "adalora.pdf_p6_c3"
+    ],
+    "reference_answer": "AdaLoRA expresses weight updates as SVD-style triplets. It scores the singular values and associated vectors by their estimated contribution to the training objective, retains the highest-priority triplets within a global rank budget and zeros the less important singular values. A schedule gradually decreases the total budget to the target.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I028",
+    "question": "How does Prefix-Tuning introduce trainable continuous prefixes while keeping model weights frozen?",
+    "category": "single_document",
+    "expected_sources": [
+      "prefix_tuning.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "prefix_tuning.pdf_p1_c1",
+      "prefix_tuning.pdf_p4_c3",
+      "prefix_tuning.pdf_p4_c0"
+    ],
+    "reference_answer": "Prefix-Tuning freezes the pretrained language model and optimizes small task-specific continuous prefix activations across layers. Subsequent tokens attend to the prefix like virtual tokens; unlike a literal prompt, the learned continuous vectors need not correspond to vocabulary items.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I029",
+    "question": "How does AdapterHub support sharing and reusing pretrained adapters?",
+    "category": "single_document",
+    "expected_sources": [
+      "adapterhub.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "adapterhub.pdf_p1_c2",
+      "adapterhub.pdf_p2_c2"
+    ],
+    "reference_answer": "AdapterHub integrates with HuggingFace Transformers and stores learned adapter weights separately from the shared pretrained base. Its framework and website let users upload, discover, download and insert pretrained adapters for tasks or languages with minimal code changes; it also supports stacking and composition.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I030",
+    "question": "How does GPTQ use approximate second-order information during weight quantization?",
+    "category": "single_document",
+    "expected_sources": [
+      "gptq.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "gptq.pdf_p3_c6",
+      "gptq.pdf_p5_c8",
+      "gptq.pdf_p5_c9"
+    ],
+    "reference_answer": "GPTQ performs one-shot layer-wise weight quantization, minimizing error in the layer output on representative inputs. It uses approximate second-order information from the layer input Hessian (with damping and a Cholesky-based inverse factor), quantizes columns in blocks, and adjusts not-yet-quantized weights to compensate for the accumulated quantization errors.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I031",
+    "question": "Contrast the positional encoding mechanisms used in the original Transformer and RoFormer.",
+    "category": "multi_document",
+    "expected_sources": [
+      "transformer.pdf",
+      "roformer.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "transformer.pdf_p6_c1",
+      "transformer.pdf_p6_c2",
+      "roformer.pdf_p2_c3",
+      "roformer.pdf_p4_c3"
+    ],
+    "reference_answer": "The original Transformer adds fixed sinusoidal absolute-position vectors to input embeddings, with frequencies chosen to make relative offsets learnable. RoFormer instead rotates query and key vectors according to absolute positions, so their dot product explicitly contains the relative displacement. Both encode position, but RoPE uses multiplicative rotations rather than additive input embeddings.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I032",
+    "question": "How does Transformer-XL extend the original Transformer to model longer contexts?",
+    "category": "multi_document",
+    "expected_sources": [
+      "transformer.pdf",
+      "transformer_xl.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "transformer.pdf_p3_c0",
+      "transformer.pdf_p6_c1",
+      "transformer_xl.pdf_p3_c4",
+      "transformer_xl.pdf_p5_c0"
+    ],
+    "reference_answer": "The original Transformer uses stacked attention and position-wise layers with absolute position encodings added to input embeddings. Transformer-XL adds segment-level recurrence, caching fixed prior-segment hidden states as extra context, and introduces relative positional attention to avoid positional ambiguities during reuse. These changes extend context beyond individual segments.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I033",
+    "question": "Compare the standard attention computation in the Transformer with FlashAttention's IO-aware implementation.",
+    "category": "multi_document",
+    "expected_sources": [
+      "transformer.pdf",
+      "flashattention.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "transformer.pdf_p4_c1",
+      "transformer.pdf_p4_c0",
+      "flashattention.pdf_p4_c2",
+      "flashattention.pdf_p2_c3",
+      "flashattention.pdf_p5_c4"
+    ],
+    "reference_answer": "The original Transformer defines attention as scaled query-key dot products followed by softmax and a weighted sum of values. A conventional implementation materializes the score and probability matrices in HBM. FlashAttention computes the same exact attention operation using SRAM-sized tiles, incremental softmax and fused operations, avoiding full intermediate matrices in HBM. It improves memory traffic rather than replacing attention with an approximation.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I034",
+    "question": "Compare BERT and RoBERTa in terms of pretraining objectives and masking.",
+    "category": "multi_document",
+    "expected_sources": [
+      "bert.pdf",
+      "roberta.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "bert.pdf_p4_c5",
+      "bert.pdf_p4_c6",
+      "roberta.pdf_p4_c2",
+      "roberta.pdf_p4_c3",
+      "roberta.pdf_p6_c5"
+    ],
+    "reference_answer": "BERT pretrains using masked language modeling and binary next-sentence prediction. Its masks are generated in preprocessing, whereas RoBERTa uses dynamic masking of input sequences and drops the NSP loss, retaining masked language modeling with full-sentence inputs. The final RoBERTa recipe also changes batches and vocabulary.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I035",
+    "question": "Contrast BERT's encoder-based approach with T5's text-to-text framework.",
+    "category": "multi_document",
+    "expected_sources": [
+      "bert.pdf",
+      "t5.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "bert.pdf_p3_c3",
+      "bert.pdf_p5_c3",
+      "t5.pdf_p4_c5",
+      "t5.pdf_p8_c3",
+      "t5.pdf_p8_c4"
+    ],
+    "reference_answer": "BERT is a bidirectional Transformer encoder that supplies contextual token or CLS representations to downstream prediction heads. T5 uses an encoder-decoder Transformer and formulates tasks as text inputs and generated text outputs, including textual labels for classification. Task prefixes provide a unified interface for training and generation.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I036",
+    "question": "Compare GPT-3's in-context learning with T5's task formulation and fine-tuning approach.",
+    "category": "multi_document",
+    "expected_sources": [
+      "gpt3.pdf",
+      "t5.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "gpt3.pdf_p6_c6",
+      "t5.pdf_p8_c3",
+      "t5.pdf_p8_c4"
+    ],
+    "reference_answer": "GPT-3's few-shot method gives demonstrations in the inference prompt and predicts a new completion with no weight updates. T5 represents tasks in a consistent text-to-text format using task-specific prefixes and fine-tunes using a shared maximum-likelihood training objective on task input-output examples. The distinction is inference-time conditioning versus parameter training in the reported approaches.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I037",
+    "question": "Compare DPR's single-vector passage representations with ColBERT's token-level representations.",
+    "category": "multi_document",
+    "expected_sources": [
+      "dpr.pdf",
+      "colbert.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "dpr.pdf_p3_c0",
+      "colbert.pdf_p4_c5",
+      "colbert.pdf_p4_c2"
+    ],
+    "reference_answer": "DPR represents each question and passage as a single dense vector and ranks them using the vector dot product. ColBERT represents queries and documents as sets of contextual token embeddings and sums each query token's maximum similarity to document-token embeddings. The late interaction preserves token-level matching while allowing independent document encoding.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I038",
+    "question": "How do REALM and DPR differ in their retrieval training objectives?",
+    "category": "multi_document",
+    "expected_sources": [
+      "realm.pdf",
+      "dpr.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "realm.pdf_p3_c3",
+      "realm.pdf_p3_c4",
+      "dpr.pdf_p3_c8",
+      "dpr.pdf_p3_c6"
+    ],
+    "reference_answer": "REALM learns retrieval as a latent part of predicting masked tokens during language-model pretraining, marginalizing the document-conditioned likelihood over retrieved documents; no particular document label is required for that objective. DPR directly supervises retrieval using relevant passages and negative examples, minimizing the negative log likelihood of the positive passage in a contrastive ranking setup.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I039",
+    "question": "Contrast the original RAG approach with Self-RAG's adaptive retrieval and reflection mechanism.",
+    "category": "multi_document",
+    "expected_sources": [
+      "rag.pdf",
+      "self_rag.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "rag.pdf_p3_c0",
+      "rag.pdf_p3_c1",
+      "rag.pdf_p3_c2",
+      "self_rag.pdf_p1_c7",
+      "self_rag.pdf_p4_c0"
+    ],
+    "reference_answer": "Original RAG retrieves top-K documents and combines their probabilities with a generator, marginalizing at sequence or token level. Self-RAG predicts when retrieval would be useful and uses reflection tokens to assess retrieved passages, support for generated content and answer usefulness. This adds on-demand retrieval and explicit learned critique to generation.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I040",
+    "question": "Compare the trainable components introduced by Prefix-Tuning and LoRA.",
+    "category": "multi_document",
+    "expected_sources": [
+      "prefix_tuning.pdf",
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "prefix_tuning.pdf_p1_c1",
+      "prefix_tuning.pdf_p4_c3",
+      "lora.pdf_p4_c2",
+      "lora.pdf_p4_c3"
+    ],
+    "reference_answer": "Both methods freeze pretrained model parameters. Prefix-Tuning learns continuous prefix activations attended to by subsequent tokens. LoRA instead learns small matrices A and B whose product represents an additive update to existing weight matrices, rather than introducing prefix activations.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I041",
+    "question": "How do AdapterHub's adapter modules differ from LoRA's low-rank weight updates?",
+    "category": "multi_document",
+    "expected_sources": [
+      "adapterhub.pdf",
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "adapterhub.pdf_p1_c1",
+      "adapterhub.pdf_p2_c2",
+      "lora.pdf_p4_c2",
+      "lora.pdf_p4_c3",
+      "lora.pdf_p2_c4"
+    ],
+    "reference_answer": "AdapterHub facilitates inserted small bottleneck adapter modules, stored and shared separately from the pretrained model. LoRA represents the update of an existing linear weight as a low-rank matrix product with the base weights frozen. In contrast to an inserted adapter module, LoRA's linear update can be merged with the base weights at deployment.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I042",
+    "question": "Compare the rank allocation strategies of AdaLoRA and standard LoRA.",
+    "category": "multi_document",
+    "expected_sources": [
+      "adalora.pdf",
+      "lora.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "lora.pdf_p4_c2",
+      "lora.pdf_p10_c1",
+      "adalora.pdf_p3_c4",
+      "adalora.pdf_p5_c0",
+      "adalora.pdf_p6_c3"
+    ],
+    "reference_answer": "Standard LoRA sets the rank of the two factor matrices as a hyperparameter for chosen weight matrices. AdaLoRA dynamically allocates a global rank budget across weight matrices: it scores SVD-style triplets, preserves high-priority ones and zeros less important singular values as the budget decreases. This permits different effective ranks for matrices based on importance.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I043",
+    "question": "Compare QLoRA's quantized fine-tuning approach with GPTQ's post-training quantization approach.",
+    "category": "multi_document",
+    "expected_sources": [
+      "qlora.pdf",
+      "gptq.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "qlora.pdf_p1_c1",
+      "qlora.pdf_p5_c7",
+      "gptq.pdf_p1_c2",
+      "gptq.pdf_p3_c6"
+    ],
+    "reference_answer": "QLoRA is designed for parameter-efficient task fine-tuning: frozen base weights are stored in 4-bit precision, computation uses a higher precision, and gradients train LoRA adapters. GPTQ is a post-training weight quantization method that compresses existing pretrained models by minimizing layer output reconstruction error using approximate second-order information, rather than training task adapters.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I044",
+    "question": "Contrast QLoRA's NormalFloat representation with AWQ's activation-aware weight scaling.",
+    "category": "multi_document",
+    "expected_sources": [
+      "qlora.pdf",
+      "awq.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "qlora.pdf_p4_c3",
+      "qlora.pdf_p2_c3",
+      "awq.pdf_p2_c1",
+      "awq.pdf_p2_c2",
+      "awq.pdf_p1_c2"
+    ],
+    "reference_answer": "QLoRA's NF4 defines quantization levels using quantiles suited to normally distributed weights, supporting a low-precision base for fine-tuning. AWQ instead detects weight channels that are important using input activation magnitudes, and uses per-channel scaling before weight quantization to reduce their relative error while retaining an equivalent full-precision transformation. One concerns a weight representation; the other concerns activation-aware scaling.",
+    "label_status": "ai_assisted_review_corrected",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I045",
+    "question": "Compare how AWQ and GPTQ use calibration information to reduce quantization error.",
+    "category": "multi_document",
+    "expected_sources": [
+      "awq.pdf",
+      "gptq.pdf"
+    ],
+    "answerable": true,
+    "expected_evidence": [
+      "awq.pdf_p2_c2",
+      "awq.pdf_p5_c1",
+      "gptq.pdf_p3_c6",
+      "gptq.pdf_p5_c8",
+      "gptq.pdf_p5_c9"
+    ],
+    "reference_answer": "AWQ uses calibration activation statistics, particularly average per-channel magnitude, to search for scaling factors that protect salient weights without regression-based reconstruction or backpropagation. GPTQ uses representative layer inputs to construct approximate second-order information and minimize layer output reconstruction error, adjusting remaining weights after quantization errors. Both use calibration data, but in different ways.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Reference answer paraphrased from the listed corpus passages; alternative evidence may also be valid.",
+    "development_overlap": false
+  },
+  {
+    "id": "I046",
+    "question": "What exact training throughput did RoFormer achieve on an NVIDIA RTX 5090?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No RTX 5090 mention found in the extracted corpus; RoFormer does not supply the requested hardware-specific throughput. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I047",
+    "question": "What accuracy did the original FlashAttention paper report on ImageNet using a Raspberry Pi 5?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "Raspberry Pi appears in AWQ deployment passages (Pi 4B), not the original FlashAttention ImageNet/Raspberry Pi 5 experiment requested. Related hardware mentions are not evidence. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I048",
+    "question": "What was the total electricity cost in Indian rupees for training GPT-3?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No rupee/INR cost found in the extracted text; training compute estimates do not establish an electricity bill in Indian rupees. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I049",
+    "question": "What BLEU score did T5 achieve on a Sanskrit-to-Odia translation benchmark?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No Sanskrit, Odia or Oriya mention found in the extracted text; other translation benchmarks do not supply this requested BLEU score. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I050",
+    "question": "What was the exact latency of DPR on an Apple M5 processor?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No Apple M5 mention found; other DPR retrieval latency measurements cannot be substituted. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I051",
+    "question": "What clinical diagnostic accuracy did Self-RAG achieve for pancreatic cancer?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No pancreatic reference found; Self-RAG's reported language-model evaluations do not establish clinical diagnostic accuracy. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I052",
+    "question": "What accuracy did AdaLoRA achieve when fine-tuning GPT-5.6?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No GPT-5.6 mention found; other AdaLoRA models and benchmark scores cannot be substituted. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I053",
+    "question": "What benchmark results did the original AdapterHub paper report for adapters trained on Llama 4?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No Llama 4 mention found; the original AdapterHub experiments do not provide the requested results. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I054",
+    "question": "What was the measured GPTQ inference throughput on an NVIDIA RTX 6090?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No RTX 6090 mention found; GPTQ throughput on other hardware would not answer the question. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I055",
+    "question": "What battery consumption in milliamp-hours did the AWQ paper report for an iPhone 17?",
+    "category": "hard_negative",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No iPhone 17 or mAh mention found; AWQ edge deployment speed is not the required battery consumption measurement. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I056",
+    "question": "How do I repair a leaking kitchen tap?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No kitchen-tap repair evidence found. Exact duplicate of the earlier abstention calibration question; exclude from the primary held-out score. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": true
+  },
+  {
+    "id": "I057",
+    "question": "What are the rules for applying for an Indian passport?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No passport mention found; corpus contains NLP/ML research rather than Indian passport requirements. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I058",
+    "question": "How do plants absorb water through their roots?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No matching plant/root water absorption passage found. The corpus is unrelated to plant physiology. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I059",
+    "question": "How is a traditional chocolate mousse prepared?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No chocolate mousse mention found. Related language-model example sentences would not establish a recipe. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  },
+  {
+    "id": "I060",
+    "question": "What causes ocean tides?",
+    "category": "out_of_domain",
+    "expected_sources": [],
+    "answerable": false,
+    "expected_evidence": [],
+    "reference_answer": "The provided research papers do not contain sufficient information to answer this question.",
+    "label_status": "ai_assisted_review_approved",
+    "annotation_notes": "No ocean tides mention found. The corpus does not provide a relevant physical explanation. Negative label remains provisional because extraction and term screening cannot prove absence.",
+    "development_overlap": false
+  }
+]

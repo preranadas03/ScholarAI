@@ -1,0 +1,362 @@
+{
+    "I001": {
+        "question_id": "I001",
+        "decision": "approved",
+        "notes": "Verified against Section 3.3 of the original Transformer paper. The annotated chunk directly supports the reference answer, including independent position-wise transformations, ReLU activation, and layer-specific parameters. Evidence is sufficient.",
+        "reviewed_at": "2026-12-31T04:44:37.439954+00:00"
+    },
+    "I002": {
+        "question_id": "I002",
+        "decision": "approved",
+        "notes": "Both annotated chunks support the reference answer. Page 3 explains causal masking and shifted output embeddings, while page 5 explains autoregressive preservation and the masking mechanism. The first chunk is independently sufficient, and the second provides complementary evidence.",
+        "reviewed_at": "2026-12-31T04:45:27.304576+00:00"
+    },
+    "I003": {
+        "question_id": "I003",
+        "decision": "approved",
+        "notes": "Verified against the BERT input representation description and Figure 2 caption. Both chunks collectively support the reference answer. Page 4 explains sentence separation and learned segment embeddings, while page 5 confirms the summation of token, segment, and position embeddings. No corrections required.",
+        "reviewed_at": "2026-12-31T04:46:03.840298+00:00"
+    },
+    "I004": {
+        "question_id": "I004",
+        "decision": "approved",
+        "notes": "Both chunks from Section 2.1 support the reference answer. The first explains sequence-level marginalization and the second explains token-level marginalization. Both are required for a complete comparison. Mathematical equations are fragmented during PDF extraction, but the explanatory text provides sufficient evidence. Flag equation extraction for Phase 2 improvement.",
+        "reviewed_at": "2026-12-31T04:46:48.163236+00:00"
+    },
+    "I005": {
+        "question_id": "I005",
+        "decision": "approved",
+        "notes": "The annotated chunk directly supports Gaussian initialization of matrix A, zero initialization of matrix B, and the resulting zero initial low-rank update. The reference answer is scientifically correct and evidence is sufficient. Retain the development_overlap flag because this question is a near-duplicate of development question A08. Exclude from held-out evaluation.",
+        "reviewed_at": "2026-12-31T04:49:32.143171+00:00"
+    },
+    "I006": {
+        "question_id": "I006",
+        "decision": "approved",
+        "notes": "All reference answer claims are supported by the annotated evidence. Chunks p5_c1, p10_c1 and p6_c8 collectively provide sufficient evidence for the complete answer. Chunk p10_c3 provides complementary performance and rank analysis but is not essential. No reference answer correction required.",
+        "reviewed_at": "2026-12-31T04:50:15.109726+00:00"
+    },
+    "I007": {
+        "question_id": "I007",
+        "decision": "approved",
+        "notes": "Both chunks support the reference answer. Chunk p5_c7 independently explains the low-precision NF4 storage, BF16 computation, forward and backward passes, and weight gradients restricted to LoRA parameters. Chunk p4_c2 provides complementary details about dequantization and matrix multiplication. No corrections required.",
+        "reviewed_at": "2026-12-31T04:50:54.191725+00:00"
+    },
+    "I008": {
+        "question_id": "I008",
+        "decision": "approved",
+        "notes": "The reference answer correctly explains how RoPE uses absolute position-dependent rotations to incorporate relative positional information into attention. Chunks p2_c3 and p4_c3 provide conceptual and mathematical motivation, while p5_c2 contains the relevant rotation matrix identity despite fragmented and duplicated equation extraction. Evidence is collectively sufficient. Flag mathematical extraction quality for Phase 2.",
+        "reviewed_at": "2026-12-31T04:52:04.614014+00:00"
+    },
+    "I009": {
+        "question_id": "I009",
+        "decision": "approved",
+        "notes": "The reference answer correctly describes the long-term decay property of RoPE and distinguishes a distance-dependent upper bound from monotonically decreasing individual attention weights. Chunk p5_c4 provides conceptual support, while p8_c2 provides the mathematical justification. The latter contains fragmented equations and Unicode replacement characters. Retain both chunks and flag mathematical extraction and character encoding issues for Phase 2.",
+        "reviewed_at": "2026-12-31T04:52:47.639031+00:00"
+    },
+    "I010": {
+        "question_id": "I010",
+        "decision": "approved",
+        "notes": "Both chunks directly support the reference answer. Chunk p5_c2 explains avoiding quadratic-size attention intermediates, storing output and softmax statistics, and recomputing attention blocks in SRAM. Chunk p5_c3 confirms that additional FLOPs can improve backward-pass speed by reducing HBM accesses. Both chunks collectively support the complete answer. No corrections required.",
+        "reviewed_at": "2026-12-31T04:53:43.170300+00:00"
+    },
+    "I011": {
+        "question_id": "I011",
+        "decision": "approved",
+        "notes": "All essential reference answer claims are supported by the three annotated chunks. Chunk p2_c3 explains tiling and avoiding full attention matrix transfers, p5_c1 explains incremental softmax and normalization statistics, and p5_c4 explains kernel fusion and SRAM-dependent block sizes. Mathematical notation and Unicode characters are partially corrupted in the page 5 chunks, but the explanatory text remains sufficient. Flag extraction quality for Phase 2.",
+        "reviewed_at": "2026-12-31T04:54:33.081601+00:00"
+    },
+    "I012": {
+        "question_id": "I012",
+        "decision": "approved",
+        "notes": "Both annotated chunks directly support the reference answer. Chunk p3_c4 explains segment-level recurrence, cached hidden states, extended context and gradient restriction within the current segment. Chunk p4_c3 confirms that memory can span multiple previous segments. Minor mathematical formatting damage does not affect evidence sufficiency. No corrections required.",
+        "reviewed_at": "2026-12-31T04:55:04.401985+00:00"
+    },
+    "I013": {
+        "question_id": "I013",
+        "decision": "approved",
+        "notes": "The reference answer correctly explains positional ambiguity caused by repeated absolute positional encodings across segments and how relative distances injected into attention scores enable coherent state reuse. Chunks p4_c6 and p5_c0 collectively provide sufficient evidence, while p4_c5 provides complementary background. Minor formatting and chunk-boundary truncation do not affect evidence sufficiency. No corrections required.",
+        "reviewed_at": "2026-12-31T04:56:02.474193+00:00"
+    },
+    "I014": {
+        "question_id": "I014",
+        "decision": "approved",
+        "notes": "The annotated chunk p6_c6 directly and independently supports all reference answer claims, including inference-time demonstrations, input-completion pairs, generation for a new input, and the absence of weight updates. The evidence is complete and sufficiently clear. No additional evidence or corrections required.",
+        "reviewed_at": "2026-12-31T04:57:34.091902+00:00"
+    },
+    "I015": {
+        "question_id": "I015",
+        "decision": "approved",
+        "notes": "All three annotated chunks directly support the reference answer. Chunk p6_c6 defines few-shot evaluation and confirms inference-time conditioning without weight updates, p6_c8 defines one-shot evaluation, and p7_c1 defines zero-shot evaluation. All three chunks are necessary for complete comparative coverage. Extraction quality is good. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T04:58:18.051637+00:00"
+    },
+    "I016": {
+        "question_id": "I016",
+        "decision": "approved",
+        "notes": "All three annotated chunks directly support the reference answer. Chunk p4_c2 explains BERT's precomputed masking patterns and their reuse across epochs, p4_c3 explains dynamic masking and provides comparative experimental results, and p4_c4 confirms comparable or slightly better performance and adoption of dynamic masking in subsequent experiments. The reference answer correctly avoids claiming that dynamic masking universally outperforms static masking. No corrections required.",
+        "reviewed_at": "2026-12-31T04:59:07.769705+00:00"
+    },
+    "I017": {
+        "question_id": "I017",
+        "decision": "approved",
+        "notes": "All three annotated chunks support the reference answer. Chunk p5_c0 provides comparative experimental results and input configurations, p5_c3 confirms that removing NSP matches or slightly improves downstream performance and discusses input-format differences, and p6_c5 confirms the final FULL-SENTENCES training configuration without NSP. The methodological caveat is a justified inference that avoids overstating causality. No corrections required.",
+        "reviewed_at": "2026-12-31T04:59:58.448599+00:00"
+    },
+    "I018": {
+        "question_id": "I018",
+        "decision": "approved",
+        "notes": "All three annotated chunks support the reference answer. Chunk p2_c6 explains the unified text-to-text framework and shared model and objective, p8_c3 confirms task-specific textual prefixes and maximum-likelihood training with teacher forcing, and p8_c4 provides translation and classification examples. Chunks p8_c3 and p8_c4 collectively provide sufficient evidence, while p2_c6 provides complementary background. No reference answer corrections required.",
+        "reviewed_at": "2026-12-31T05:03:11.829702+00:00"
+    },
+    "I019": {
+        "question_id": "I019",
+        "decision": "approved",
+        "notes": "The annotated chunk p13_c2 directly and independently supports all reference answer claims, including replacement of consecutive dropped tokens with unique sentinel tokens, reconstruction of removed spans delimited by matching sentinels, and the final sentinel marking the target sequence end. The evidence is complete and extraction quality is good. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:01:17.529385+00:00"
+    },
+    "I020": {
+        "question_id": "I020",
+        "decision": "approved",
+        "notes": "All three annotated chunks support the reference answer. Chunk p3_c8 explains positive and negative passage training and the negative log likelihood objective, p3_c6 confirms the best configuration using in-batch gold negatives and one BM25 negative, and p6_c3 provides complementary experimental justification. Chunk p3_c8 contains fragmented and duplicated mathematical notation, but the explanatory text remains sufficient. Flag mathematical extraction quality for Phase 2. No reference answer corrections required.",
+        "reviewed_at": "2026-12-31T05:02:58.626719+00:00"
+    },
+    "I021": {
+        "question_id": "I021",
+        "decision": "approved",
+        "notes": "The annotated chunk p3_c0 directly and independently supports the complete reference answer, including separate question and passage encoders, vector representations, and dot-product similarity for passage retrieval. Equation 1 remains clearly interpretable despite minor formatting artifacts. Evidence is sufficient. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:04:40.424084+00:00"
+    },
+    "I022": {
+        "question_id": "I022",
+        "decision": "approved",
+        "notes": "Both annotated chunks directly support the reference answer. Chunk p4_c5 explains the shared BERT model and the use of special [Q] and [D] tokens to distinguish query and document inputs. Chunk p5_c7 confirms that the marker embeddings are trained from scratch. Minor character loss, chunk-boundary truncation, and fragmented mathematical notation do not affect evidence sufficiency. Flag extraction quality for Phase 2. No reference answer corrections required.",
+        "reviewed_at": "2026-12-31T05:05:11.320314+00:00"
+    },
+    "I023": {
+        "question_id": "I023",
+        "decision": "needs_correction",
+        "notes": "The reference answer is technically correct, but the original expected evidence does not explicitly establish joint training of the retriever and knowledge-augmented encoder. Additional evidence search identified realm.pdf_p4_c3, Section 3.3 Training, which directly confirms optimization of both components through gradients of the shared log-likelihood objective. Add realm.pdf_p4_c3 to expected_evidence and retain all three existing chunks. No reference answer changes required. Mathematical notation and Unicode extraction issues should be addressed in Phase 2.",
+        "reviewed_at": "2026-12-31T05:07:53.385108+00:00"
+    },
+    "I024": {
+        "question_id": "I024",
+        "decision": "approved",
+        "notes": "Both annotated chunks directly support the complete reference answer. Chunk p4_c5 explains how document encoder parameter updates make precomputed embeddings and the MIPS index stale. Chunk p4_c6 explains asynchronous re-embedding and re-indexing, recomputation of retrieval probabilities and gradients using current parameters for selected top-k documents, and stable optimization with sufficiently frequent refreshes. Both chunks are necessary for complete coverage. Minor chunk-boundary truncation does not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:08:50.466998+00:00"
+    },
+    "I025": {
+        "question_id": "I025",
+        "decision": "approved",
+        "notes": "All three annotated chunks directly support the reference answer. Chunk p1_c7 explains retrieval and critique token categories and their role in on-demand retrieval and generation. Chunk p4_c0 defines Retrieve, ISREL, ISSUP, and ISUSE, while p4_c7 confirms that the generator learns to produce reflection tokens independently without relying on the critic at inference time. Fragmented table formatting, duplicated Markdown content, and separated token-name characters do not affect evidence sufficiency. Flag table extraction quality for Phase 2. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:09:26.612493+00:00"
+    },
+    "I026": {
+        "question_id": "I026",
+        "decision": "approved",
+        "notes": "Both annotated chunks directly support the complete reference answer. Chunk p1_c7 explains how Self-RAG considers the input prompt and preceding generations to determine whether retrieved passages would be helpful and invokes retrieval on demand. Chunk p6_c2 explicitly confirms the alternative threshold-based mechanism using the normalized probability of Retrieve=Yes. Both chunks are necessary for complete coverage. Minor chunk-boundary truncation does not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:10:07.905309+00:00"
+    },
+    "I027": {
+        "question_id": "I027",
+        "decision": "approved",
+        "notes": "All four annotated chunks collectively support the reference answer. Chunk p3_c4 explains SVD-style triplets and importance-based pruning, p5_c0 establishes global top-budget triplet selection, p5_c4 explains importance scoring using singular values, associated vectors, and gradient-weight sensitivity, and p6_c3 describes the global budget scheduler and gradual cubic budget reduction. Equations 6, 7, and 8 contain substantial mathematical formatting corruption, but the explanatory text and interpretable equation fragments remain sufficient for the conceptual reference answer. Flag mathematical extraction quality for Phase 2. No reference answer corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:10:52.509951+00:00"
+    },
+    "I028": {
+        "question_id": "I028",
+        "decision": "approved",
+        "notes": "All three annotated chunks support the reference answer. Chunk p1_c1 confirms frozen pretrained language model parameters, trainable continuous task-specific prefixes, and attention to virtual tokens. Chunk p4_c3 explains optimization of prefix activations across all layers and distinguishes continuous representations from discrete vocabulary tokens. Chunk p4_c0 provides complementary architectural evidence that prefix activations are drawn from a trainable matrix. Chunks p1_c1 and p4_c3 collectively provide sufficient evidence. Minor formatting and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:11:33.043794+00:00"
+    },
+    "I029": {
+        "question_id": "I029",
+        "decision": "approved",
+        "notes": "Both annotated chunks collectively support the complete reference answer. Chunk p1_c2 explains HuggingFace Transformers integration, dynamic insertion of pretrained adapters, downloading and sharing, and adaptation across tasks and languages. Chunk p2_c2 confirms separate storage of adapter weights, community uploads through the framework and website, minimal code changes, adapter composition, and stacking. Both chunks are necessary for complete coverage. Minor merged words and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:12:12.657715+00:00"
+    },
+    "I030": {
+        "question_id": "I030",
+        "decision": "approved",
+        "notes": "All three annotated chunks collectively support the conceptual reference answer. Chunk p3_c6 explains layer-wise quantization and the layer output reconstruction objective using representative inputs. Chunk p5_c8 establishes damped inverse Hessian information, Cholesky factorization, and block-wise processing. Chunk p5_c9 confirms column quantization, quantization error calculation, and compensation through updates to remaining weights. The one-shot characterization is consistent with the described post-training procedure but is not explicitly stated in these excerpts. Mathematical notation, Unicode characters, matrix indexing, and pseudocode duplication exhibit substantial extraction issues. Flag mathematical and algorithm extraction quality for Phase 2. No reference answer corrections required.",
+        "reviewed_at": "2026-12-31T05:12:45.466089+00:00"
+    },
+    "I031": {
+        "question_id": "I031",
+        "decision": "approved",
+        "notes": "All four annotated chunks collectively support the reference answer and the cross-document comparison. Transformer chunks p6_c1 and p6_c2 establish additive sinusoidal absolute-position encodings and their motivation for learning relative offsets. RoFormer chunk p2_c3 establishes absolute-position rotations and explicit relative-position dependence in self-attention, while p4_c3 provides complementary mathematical formulation of the query-key inner product. Both expected sources are necessary for complete comparative coverage. Minor mathematical formatting issues do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:13:57.650039+00:00"
+    },
+    "I032": {
+        "question_id": "I032",
+        "decision": "approved",
+        "notes": "All four annotated chunks collectively support the reference answer and cross-document comparison. Transformer chunks p3_c0 and p6_c1 establish the original stacked attention and position-wise architecture and additive absolute positional encodings. Transformer-XL chunk p3_c4 explains segment-level recurrence, fixed cached hidden states, extended context, and longer-term dependencies. Chunk p5_c0 explains relative positional attention and how relative distances resolve positional ambiguities during state reuse. Both expected sources are necessary for complete comparative coverage. Minor mathematical formatting and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:14:37.276984+00:00"
+    },
+    "I033": {
+        "question_id": "I033",
+        "decision": "approved",
+        "notes": "All five annotated chunks collectively support the reference answer and cross-document comparison. Transformer chunk p4_c1 establishes scaled dot-product attention, while p4_c0 provides complementary textual explanation. FlashAttention chunk p4_c2 establishes the standard implementation's materialization of score and probability matrices in HBM. Chunk p2_c3 confirms exact attention, tiling, incremental softmax, and reduced memory accesses. Chunk p5_c4 establishes kernel fusion and SRAM-dependent block sizes. Both expected sources are necessary for complete comparative coverage. Mathematical notation, interleaved text, and Unicode replacement characters exhibit extraction issues, but conceptual evidence remains sufficient. Flag mathematical and algorithm extraction quality for Phase 2. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:15:18.980374+00:00"
+    },
+    "I034": {
+        "question_id": "I034",
+        "decision": "approved",
+        "notes": "All five annotated chunks collectively support the complete reference answer and cross-document comparison. BERT chunks p4_c5 and p4_c6 establish masked language modeling and binary next-sentence prediction. RoBERTa chunk p4_c2 explains BERT's static preprocessing masks and their reuse, while p4_c3 establishes dynamic masking whenever a sequence is presented to the model. Chunk p6_c5 confirms the final RoBERTa configuration with dynamic masking, FULL-SENTENCES without NSP loss, larger mini-batches, and a larger byte-level BPE vocabulary. Both expected sources are necessary for complete comparative coverage. Minor word splitting, table formatting, and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:15:59.606319+00:00"
+    },
+    "I035": {
+        "question_id": "I035",
+        "decision": "approved",
+        "notes": "All five annotated chunks collectively support the complete reference answer and cross-document comparison. BERT chunk p3_c3 establishes the bidirectional Transformer encoder architecture, while p5_c3 confirms token-level representations and CLS representations feeding downstream prediction layers. T5 chunk p4_c5 establishes the encoder-decoder architecture, p8_c3 explains the unified text-to-text framework, consistent training objective, and task-specific textual prefixes, and p8_c4 confirms textual classification labels and provides translation examples. Both expected sources and all five chunks contribute to complete comparative coverage. Minor merged words, word splitting, and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:16:41.850103+00:00"
+    },
+    "I036": {
+        "question_id": "I036",
+        "decision": "approved",
+        "notes": "All three annotated chunks collectively support the reference answer and cross-document comparison. GPT-3 chunk p6_c6 establishes few-shot demonstrations as inference-time conditioning without weight updates and generation of a new completion. T5 chunk p8_c3 establishes the unified text-to-text framework, task-specific textual prefixes, and maximum-likelihood training with teacher forcing. Chunk p8_c4 provides complementary task-specific input-output examples. The distinction between inference-time conditioning and parameter training is technically accurate and appropriately limited to the reported approaches. Both expected sources are necessary for complete comparative coverage. Minor formatting and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:17:20.582385+00:00"
+    },
+    "I037": {
+        "question_id": "I037",
+        "decision": "approved",
+        "notes": "All three annotated chunks collectively support the complete reference answer and cross-document comparison. DPR chunk p3_c0 establishes single-vector question and passage representations and dot-product similarity. ColBERT chunk p4_c5 establishes independent query and document encoding into collections of contextual embeddings, while p4_c2 explains token-level late interaction through maximum similarity operators and summation of matching evidence across query tokens. Both expected sources and all three chunks are necessary for complete comparative coverage. Minor character loss, mathematical formatting, and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:19:52.796507+00:00"
+    },
+    "I038": {
+        "question_id": "I038",
+        "decision": "approved",
+        "notes": "All four annotated chunks collectively support the reference answer and cross-document comparison. REALM chunk p3_c3 establishes masked language modeling during pretraining, while p3_c4 explains latent document retrieval and marginalization of document-conditioned prediction likelihood. The absence of a required document label is a justified inference from the stated latent-variable objective. DPR chunk p3_c8 establishes supervised training with positive and negative passages and the negative log likelihood of the positive passage. Chunk p3_c6 provides complementary details about negative sampling strategies. Both expected sources are necessary for complete comparative coverage. Missing mathematical symbols, fragmented equations, and duplicated notation affect extraction quality, but the explanatory text remains sufficient. Flag mathematical extraction quality for Phase 2. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:20:34.830869+00:00"
+    },
+    "I039": {
+        "question_id": "I039",
+        "decision": "approved",
+        "notes": "All five annotated chunks collectively support the reference answer and cross-document comparison. RAG chunk p3_c0 provides complementary background on latent document marginalization, while p3_c1 and p3_c2 establish top-K retrieval and sequence-level and token-level marginalization respectively. Self-RAG chunk p1_c7 establishes adaptive on-demand retrieval, passage relevance assessment, and generation of critique tokens. Chunk p4_c0 defines Retrieve, ISREL, ISSUP, and ISUSE, confirming retrieval decisions, relevance, evidence support, and response usefulness. Both expected sources are necessary for complete comparative coverage. The learned critique characterization is supported in substance, although the reflection-token training procedure is not explicitly described in these excerpts. Fragmented equations, duplicated table content, and separated token names affect extraction quality but not conceptual evidence sufficiency. Flag mathematical and table extraction quality for Phase 2. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:21:16.533022+00:00"
+    },
+    "I040": {
+        "question_id": "I040",
+        "decision": "approved",
+        "notes": "All four annotated chunks collectively support the complete reference answer and cross-document comparison. Prefix-Tuning chunk p1_c1 establishes frozen pretrained model parameters, trainable continuous task-specific prefixes, and attention to virtual tokens. Chunk p4_c3 provides complementary evidence regarding optimization of prefix activations across layers. LoRA chunk p4_c2 establishes the low-rank decomposition of additive weight updates, while p4_c3 confirms frozen pretrained weights and trainable matrices A and B. The distinction between activation-based adaptation and low-rank weight adaptation is technically accurate. Both expected sources are necessary for complete comparative coverage. Minor mathematical formatting, spelling errors, and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:21:58.528507+00:00"
+    },
+    "I041": {
+        "question_id": "I041",
+        "decision": "approved",
+        "notes": "All five annotated chunks collectively support the complete reference answer and cross-document comparison. AdapterHub chunk p1_c1 establishes inserted small bottleneck adapter modules, while p2_c2 confirms separate adapter weight storage, sharing, and reuse. LoRA chunk p4_c2 establishes low-rank additive weight decomposition, p4_c3 confirms frozen pretrained weights and trainable matrices A and B, and p2_c4 explicitly confirms deployment-time merging of trainable matrices with frozen weights. The distinction between inserted adapter modules and mergeable linear weight updates is technically accurate. Both expected sources and all five chunks are necessary for complete comparative coverage. Minor merged words, spelling errors, mathematical formatting, and chunk-boundary truncation do not affect evidence sufficiency. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:22:41.247338+00:00"
+    },
+    "I042": {
+        "question_id": "I042",
+        "decision": "approved",
+        "notes": "All five annotated chunks collectively support the complete reference answer and cross-document comparison. LoRA chunk p4_c2 establishes the standard low-rank factorization, while p10_c1 confirms predefined rank selection under a parameter budget. AdaLoRA chunk p3_c4 establishes dynamic rank adjustment, SVD-style triplets, importance scoring, and singular value pruning. Chunk p5_c0 establishes global top-budget triplet selection, while p6_c3 confirms the global rank budget scheduler and gradual budget reduction. The distinction between predefined rank selection and dynamic importance-based rank allocation is technically accurate. Both expected sources and all five chunks contribute to complete comparative coverage. Equation 6 contains substantial mathematical formatting corruption, and the LoRA experimental table is flattened, but conceptual evidence remains sufficient. Flag mathematical and table extraction quality for Phase 2. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:23:42.843009+00:00"
+    },
+    "I043": {
+        "question_id": "I043",
+        "decision": "approved",
+        "notes": "All four annotated chunks collectively support the complete reference answer and cross-document comparison. QLoRA chunk p1_c1 establishes memory-efficient fine-tuning through a frozen 4-bit quantized pretrained model and trainable LoRA adapters. Chunk p5_c7 confirms NF4 storage, BF16 computation, dequantization for forward and backward passes, and weight gradients restricted to LoRA parameters. GPTQ chunk p1_c2 establishes one-shot weight quantization using approximate second-order information, while p3_c6 confirms post-training layer-wise quantization and minimization of layer output reconstruction error. The distinction between task adaptation and post-training model compression is technically accurate. Both expected sources and all four chunks are necessary for complete comparative coverage. GPTQ Equation 1 contains corrupted mathematical notation and Unicode replacement characters, but the explanatory text remains sufficient. Flag mathematical extraction quality for Phase 2. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:25:43.803332+00:00"
+    },
+    "I044": {
+        "question_id": "I044",
+        "decision": "needs_correction",
+        "notes": "The reference answer is technically correct, but the original expected evidence does not explicitly establish AWQ's equivalent transformation. Additional evidence search identified awq.pdf_p1_c2, which directly confirms that AWQ employs an equivalent transformation to scale salient weight channels using offline activation statistics. Add awq.pdf_p1_c2 to expected_evidence and retain all four existing chunks. The existing QLoRA chunks sufficiently establish quantile-based NormalFloat representation for normally distributed weights. The existing AWQ chunks establish activation-based channel salience, per-channel scaling, and relative quantization error reduction. Both expected sources are necessary for complete comparative coverage. No reference answer changes required.",
+        "reviewed_at": "2026-12-31T05:28:13.711952+00:00"
+    },
+    "I045": {
+        "question_id": "I045",
+        "decision": "approved",
+        "notes": "All five annotated chunks collectively support the complete reference answer and cross-document comparison. AWQ chunk p2_c2 establishes activation-aware salient channel scaling and quantization error reduction, while p5_c1 explicitly confirms average per-channel activation magnitudes, calibration statistics, and the absence of regression-based reconstruction and backpropagation. GPTQ chunk p3_c6 establishes representative layer inputs and the layer output reconstruction objective. Chunk p5_c8 confirms inverse Hessian information and Cholesky factorization, while p5_c9 establishes column quantization, quantization error calculation, and compensation through updates to remaining weights. Both expected sources and all five chunks are necessary for complete comparative coverage. Corrupted mathematical notation, Unicode replacement characters, malformed matrix indexing, and duplicated pseudocode affect extraction quality but not conceptual evidence sufficiency. Flag mathematical and algorithm extraction quality for Phase 2. No corrections or additional evidence required.",
+        "reviewed_at": "2026-12-31T05:29:03.179497+00:00"
+    },
+    "I046": {
+        "question_id": "I046",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for 5090 returned one unrelated substring match in lora.pdf_p26_c1, corresponding to a CIDEr score of 2.5090 rather than an NVIDIA GPU identifier. Searching for throughput returned 12 matches, of which the first 10 were displayed and inspected. These concern AWQ GPU performance, VILA inference, ColBERT indexing, DPR inference, FlashAttention benchmarks, and GPTQ memory throughput. None establishes the requested RoFormer training throughput on an NVIDIA RTX 5090. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:33:38.520479+00:00"
+    },
+    "I047": {
+        "question_id": "I047",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for Raspberry returned two matches, awq.pdf_p11_c0 and awq.pdf_p11_c4, both concerning TinyChat deployment rather than FlashAttention experiments. The latter explicitly reports Raspberry Pi 4B and generation throughput of 0.7 tokens/s for 7B models, not Raspberry Pi 5 or ImageNet accuracy. Searching for ImageNet returned nine matches across BERT, FlashAttention, and T5. The only FlashAttention match, flashattention.pdf_p16_c2, is a bibliographic reference to Tokens-to-Token ViT research rather than an experimental result. All 11 matching chunks were inspected, and none establishes the requested combination of paper, dataset, hardware, and metric. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:35:30.456871+00:00"
+    },
+    "I048": {
+        "question_id": "I048",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for rupee and energy consumption returned zero matches. Searching for electricity returned three matches: gpt3.pdf_p72_c0, gpt3.pdf_p72_c1, and self_rag.pdf_p13_c3. All three concern bibliographic references to an open-book question-answering dataset about electrical conductivity rather than GPT-3 training expenditure. None establishes the requested electricity cost in Indian rupees. Training compute estimates alone cannot establish actual electricity expenditure. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:37:36.394484+00:00"
+    },
+    "I049": {
+        "question_id": "I049",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for Sanskrit, Odia, and Oriya returned zero matching chunks across the extracted corpus. No evidence was identified establishing a Sanskrit-to-Odia translation benchmark or its BLEU score for T5. Translation results for other language pairs cannot establish the requested benchmark score. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:38:53.484872+00:00"
+    },
+    "I050": {
+        "question_id": "I050",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for Apple returned four matches: bert.pdf_p12_c4, t5.pdf_p21_c0, t5.pdf_p21_c1, and t5.pdf_p21_c2. All four concern the word apple in token replacement or corruption examples rather than Apple hardware. Searching for M5 returned zero matches. The accidental MS search was excluded from the assessment. No evidence was identified establishing DPR latency on an Apple M5 processor. Latency measurements obtained on other hardware cannot be substituted for the requested measurement. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:40:53.534504+00:00"
+    },
+    "I051": {
+        "question_id": "I051",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for pancreatic, pancreas, and diagnostic returned zero matching chunks across the extracted corpus. No evidence was identified establishing Self-RAG's clinical diagnostic accuracy for pancreatic cancer. General language-model evaluation results cannot establish clinical diagnostic performance for a specific disease. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:43:59.661124+00:00"
+    },
+    "I052": {
+        "question_id": "I052",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for GPT-5.6 and GPT-5 returned zero matches. Searching for GPT 5 returned one match, self_rag.pdf_p8_c1, which is a false positive caused by substring matching within the table entry Ret-ChatGPT 50.8. The numerical value is a benchmark score rather than a GPT model version. No evidence was identified establishing AdaLoRA fine-tuning accuracy on GPT-5.6. Reported results on other models cannot be substituted for the requested model-specific performance. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:46:27.682830+00:00"
+    },
+    "I053": {
+        "question_id": "I053",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for Llama 4, Llama4, and Llama-4 returned zero matching chunks across the extracted corpus. No evidence was identified establishing benchmark results for adapters trained on Llama 4 in the original AdapterHub paper. Results reported for other model architectures or subsequent developments in AdapterHub cannot be substituted for the requested original experimental results. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:49:42.241897+00:00"
+    },
+    "I054": {
+        "question_id": "I054",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for 6090 returned zero matches. Searching for RTX returned nine matches across AWQ, FlashAttention, LoRA, and Self-RAG. All nine chunks were inspected and concern experiments or hardware configurations involving RTX 4070, RTX 4090, RTX 3090, Quadro RTX 8000, or Quadro RTX 6000 GPUs. None establishes measured GPTQ inference throughput on an NVIDIA RTX 6090. Performance measurements from other hardware or methods cannot be substituted for the requested result. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:51:08.197061+00:00"
+    },
+    "I055": {
+        "question_id": "I055",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the negative annotation. Searching for iPhone returned one match, qlora.pdf_p16_c3, which discusses estimated QLoRA fine-tuning capability on a device described as an iPhone 12 Plus rather than AWQ battery consumption on an iPhone 17. Searching for mAh returned 21 matches, of which the first 10 were displayed and inspected. All displayed matches were unrelated substring matches. Searching for battery returned two matches, gpt3.pdf_p21_c6 and gpt3.pdf_p23_c3, both referring to collections of evaluation tests. No inspected evidence establishes the requested battery consumption measurement. Retain answerable=False, category=hard_negative, empty expected sources, empty expected evidence, and the existing abstention reference answer. Eleven mAh matches were not inspected due to the display limit. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T05:52:58.183282+00:00"
+    },
+    "I056": {
+        "question_id": "I056",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the out-of-domain annotation. Searching for kitchen returned one match concerning a cake preparation dataset example in GPT-3. Searching for leaking returned two matches in ColBERT and T5 concerning evaluation data leakage. Searching for faucet returned zero matches. All three retrieved chunks were inspected and none supports kitchen tap repair instructions. Retain answerable=False, category=out_of_domain, empty expected sources, empty expected evidence, and the existing abstention reference answer. Retain development_overlap=True and exclude this question from primary held-out evaluation because of the previously identified duplicate abstention calibration question. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T06:28:22.579922+00:00"
+    },
+    "I057": {
+        "question_id": "I057",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the out-of-domain annotation. Searching for passport and travel document returned zero matching chunks. No evidence was identified supporting Indian passport application rules or requirements within the extracted research corpus. Retain answerable=False, category=out_of_domain, empty expected sources, empty expected evidence, and the existing abstention reference answer. Retain development_overlap=False, subject to subsequent overlap verification. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T06:30:49.932658+00:00"
+    },
+    "I058": {
+        "question_id": "I058",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the out-of-domain annotation. Searching for osmosis, root hair, and absorb water returned zero matching chunks. No evidence was identified explaining water absorption through plant roots within the extracted research corpus. Retain answerable=False, category=out_of_domain, empty expected sources, empty expected evidence, and the existing abstention reference answer. Retain development_overlap=False, subject to subsequent overlap verification. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T06:32:13.477295+00:00"
+    },
+    "I059": {
+        "question_id": "I059",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the out-of-domain annotation. Searching for chocolate, whipped cream, and mousse returned zero matching chunks. No evidence was identified establishing a traditional chocolate mousse preparation procedure within the extracted research corpus. Retain answerable=False, category=out_of_domain, empty expected sources, empty expected evidence, and the existing abstention reference answer. Retain development_overlap=False, subject to subsequent overlap verification. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T06:33:37.543608+00:00"
+    },
+    "I060": {
+        "question_id": "I060",
+        "decision": "approved",
+        "notes": "Corpus-wide screening supports the out-of-domain annotation. Searching for tides and tidal returned zero matching chunks. Searching for gravitational returned two matches, gpt3.pdf_p58_c1 and gpt3.pdf_p58_c2, concerning normal force, gravitational force, gravitational field strength, and acceleration in a physics dataset example. Both chunks were inspected and neither explains the causes of ocean tides. General gravitational concepts alone are insufficient to establish the requested physical explanation. Retain answerable=False, category=out_of_domain, empty expected sources, empty expected evidence, and the existing abstention reference answer. Retain development_overlap=False, subject to subsequent overlap verification. Keyword screening supports but does not conclusively prove absence of evidence.",
+        "reviewed_at": "2026-12-31T06:35:10.350395+00:00"
+    }
+}

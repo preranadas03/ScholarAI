@@ -1,4 +1,5 @@
 
+import argparse
 import json
 from pathlib import Path
 from collections import Counter
@@ -14,12 +15,14 @@ REPORT_PATH = (
     ROOT_DIR / "data/evaluation/benchmark_validation_report.json"
 )
 
+
 VALID_CATEGORIES = {
     "single_document",
     "multi_document",
     "hard_negative",
     "out_of_domain",
 }
+
 
 REQUIRED_FIELDS = {
     "id": str,
@@ -239,21 +242,98 @@ def validate_benchmark(questions, chunks, manifest):
     return report
 
 
+def parse_args():
+
+    parser = argparse.ArgumentParser(
+        description="Validate a ScholarAI benchmark dataset."
+    )
+
+    parser.add_argument(
+        "--questions",
+        type=Path,
+        default=QUESTIONS_PATH,
+        help="Path to the benchmark questions JSON file."
+    )
+
+    parser.add_argument(
+        "--chunks",
+        type=Path,
+        default=CHUNKS_PATH,
+        help="Path to the validated chunks JSON file."
+    )
+
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=MANIFEST_PATH,
+        help="Path to the corpus manifest JSON file."
+    )
+
+    parser.add_argument(
+        "--report",
+        type=Path,
+        default=None,
+        help="Optional path for the validation report."
+    )
+
+    return parser.parse_args()
+
+
 def main():
+
+    args = parse_args()
+
+    questions_path = args.questions.resolve()
+    chunks_path = args.chunks.resolve()
+    manifest_path = args.manifest.resolve()
+
+    # Determine report output path.
+    # Preserve backward compatibility for the original benchmark.
+    if args.report is not None:
+        report_path = args.report.resolve()
+
+    elif questions_path == QUESTIONS_PATH.resolve():
+        report_path = REPORT_PATH
+
+    else:
+        report_path = questions_path.with_name(
+            f"{questions_path.stem}_validation_report.json"
+        )
+
+    # Prevent accidental overwriting of input files.
+    if report_path.resolve() in {
+        questions_path,
+        chunks_path,
+        manifest_path,
+    }:
+        raise ValueError(
+            "Report output path must not overwrite an input file."
+        )
 
     print("=" * 60)
     print("SCHOLARAI 2.0 - BENCHMARK VALIDATION")
     print("=" * 60)
 
-    questions = load_json(QUESTIONS_PATH)
-    chunks = load_json(CHUNKS_PATH)
-    manifest = load_json(MANIFEST_PATH)
+    print(f"\nQuestions file: {questions_path}")
+    print(f"Chunks file:    {chunks_path}")
+    print(f"Manifest file:  {manifest_path}")
+
+    questions = load_json(questions_path)
+    chunks = load_json(chunks_path)
+    manifest = load_json(manifest_path)
 
     report = validate_benchmark(
         questions,
         chunks,
         manifest
     )
+
+    # Record actual input paths for traceability.
+    report["input_files"] = {
+        "questions": str(questions_path),
+        "chunks": str(chunks_path),
+        "manifest": str(manifest_path),
+    }
 
     print("\nVALIDATION SUMMARY")
 
@@ -289,12 +369,12 @@ def main():
     if not report["warnings"]:
         print("No structural warnings detected.")
 
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with REPORT_PATH.open("w", encoding="utf-8") as file:
+    with report_path.open("w", encoding="utf-8") as file:
         json.dump(report, file, indent=4, ensure_ascii=False)
 
-    print(f"\nReport saved to: {REPORT_PATH}")
+    print(f"\nReport saved to: {report_path}")
 
     if report["errors"]:
         raise SystemExit(1)
