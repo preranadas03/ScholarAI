@@ -1,757 +1,585 @@
-"""ScholarAI interface. The evaluated retrieval and generation backend is unchanged."""
+"""ScholarAI 2.0 — local research assistant.
 
-from collections import Counter
-from datetime import datetime, timezone
+Place at the repository root and run: python -m streamlit run app.py
+Uses the frozen backend without modifying it. Questions are independent,
+not a conversational memory. Only a submitted question invokes Gemini.
+"""
+from __future__ import annotations
+
 import hashlib
 import json
+import sys
+import threading
+import time
+from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
-import re
-from threading import RLock
-from time import perf_counter
-from uuid import uuid4
 
+import pandas as pd
 import streamlit as st
-from google.genai import errors
 
 ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 DATA = ROOT / "data"
+EVAL = DATA / "evaluation"
+CORPUS = DATA / "processed" / "validated_chunks.json"
+REPORT = EVAL / "v2_fresh_holdout_comparison.json"
+REVIEW = EVAL / "v2_fresh_holdout_answer_review.json"
+FREEZE = EVAL / "v2_system_freeze_manifest.json"
 TOP_K = 10
-MAX_HISTORY = 25
-PREFIX = "scholar_final_"
-ADVISORY = "Automated evidence assessment is not a guarantee of factual correctness."
-
-# Human-readable metadata for the original, evaluated 20-paper corpus.
-# Unknown papers retain their manifest filename and are not assigned invented titles.
-TITLES = {
-    "transformer.pdf": ("Attention Is All You Need", "Architectures"),
-    "bert.pdf": ("BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding", "Architectures"),
-    "rag.pdf": ("Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", "Retrieval & RAG"),
-    "lora.pdf": ("LoRA: Low-Rank Adaptation of Large Language Models", "Fine-tuning"),
-    "qlora.pdf": ("QLoRA: Efficient Finetuning of Quantized LLMs", "Fine-tuning"),
-    "roformer.pdf": ("RoFormer: Enhanced Transformer with Rotary Position Embedding", "Architectures"),
-    "flashattention.pdf": ("FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness", "Efficiency"),
-    "transformer_xl.pdf": ("Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context", "Architectures"),
-    "gpt3.pdf": ("Language Models are Few-Shot Learners", "Architectures"),
-    "roberta.pdf": ("RoBERTa: A Robustly Optimized BERT Pretraining Approach", "Architectures"),
-    "t5.pdf": ("Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer", "Architectures"),
-    "dpr.pdf": ("Dense Passage Retrieval for Open-Domain Question Answering", "Retrieval & RAG"),
-    "colbert.pdf": ("ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT", "Retrieval & RAG"),
-    "realm.pdf": ("REALM: Retrieval-Augmented Language Model Pre-Training", "Retrieval & RAG"),
-    "self_rag.pdf": ("Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection", "Retrieval & RAG"),
-    "adalora.pdf": ("AdaLoRA: Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning", "Fine-tuning"),
-    "prefix_tuning.pdf": ("Prefix-Tuning: Optimizing Continuous Prompts for Generation", "Fine-tuning"),
-    "adapterhub.pdf": ("AdapterHub: A Framework for Adapting Transformers", "Fine-tuning"),
-    "gptq.pdf": ("GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers", "Efficiency"),
-    "awq.pdf": ("AWQ: Activation-aware Weight Quantization for On-Device LLM Compression and Acceleration", "Efficiency"),
+MODES = {
+    "Corrective RAG": "corrective_v2",
+    "Global baseline": "global_baseline",
+}
+EXAMPLES = (
+    ("LoRA", "How does low-rank adaptation reduce the number of trainable parameters?"),
+    ("Retrieval", "How does dense passage retrieval represent questions and passages?"),
+    ("Comparison", "Compare how LoRA and QLoRA reduce fine-tuning memory requirements."),
+)
+STATUS_LABELS = {
+    "INSUFFICIENT_INFORMATION": "Insufficient evidence",
+    "CITATION_ISSUES": "Citation issues",
+    "POTENTIAL_EVIDENCE_CONFLICT": "Potential evidence conflict",
+    "INCOMPLETE_GENERATION": "Potentially incomplete answer",
+    "VERIFICATION_UNAVAILABLE": "Verification unavailable",
+    "VERIFICATION_DISABLED": "Verification disabled",
+    "VERIFICATION_INCONCLUSIVE": "Verification inconclusive",
+    "EVIDENCE_SUPPORTED": "Extracted claims supported",
+    "PARTIALLY_SUPPORTED": "Some claims supported",
 }
 
+CSS = """
+<style>
+.block-container {max-width: 1310px; padding-top: 2.4rem; padding-bottom: 3rem;}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 {font-size:1.35rem;}
+[data-testid="stMetric"] {border:1px solid rgba(120,140,145,.24); border-radius:12px;
+padding: .75rem .95rem; min-height: 98px;}
+[data-testid="stMetricLabel"] {font-size:.82rem; opacity:.9;}
+[data-testid="stMetricValue"] {font-size:1.65rem;}
+[data-testid="stVerticalBlockBorderWrapper"] {border-radius:14px;}
+.stTabs [data-baseweb="tab"] {font-weight:600;}
+.stButton button[kind="primary"], [data-testid="stFormSubmitButton"] button[kind="primary"] {
+background:#16786d; border-color:#16786d; color:white; font-weight:650;}
+.stButton button[kind="primary"]:hover, [data-testid="stFormSubmitButton"] button[kind="primary"]:hover {
+background:#10675e; border-color:#10675e;}
+.scholar-header {display:flex; align-items:center; gap:.83rem; margin:.1rem 0 .35rem;}
+.scholar-mark {width:44px;height:44px;background:#16786d;border-radius:12px;display:grid;place-items:center;
+font:700 1.3rem Georgia,serif;color:#fff;flex:none;letter-spacing:-.04em;}
+.scholar-title {font-size:2rem;font-weight:720;letter-spacing:-.055em;line-height:1.15;}
+.scholar-kicker {font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:#438b80;
+font-weight:700;}
+.scholar-section {font-size:1.16rem;font-weight:640;letter-spacing:-.02em;margin:.3rem 0 .2rem;}
+</style>
+"""
 
-def key(name):
-    return PREFIX + name
-
-
-def state(name, default=None):
-    return st.session_state.get(key(name), default)
-
-
-def put(name, value):
-    st.session_state[key(name)] = value
-
-
-def init_state():
-    for name, value in {
-        "history": [], "active_id": None, "saved_draft": "",
-        "error": None, "page": "Research",
-    }.items():
-        if key(name) not in st.session_state:
-            put(name, value)
-
-
-def choose_question(question=""):
-    put("saved_draft", question)
-    put("question_widget", question)
-    put("active_id", None)
-    put("error", None)
-
-
-def restore_result(item_id):
-    item = next((x for x in state("history", []) if x["id"] == item_id), None)
-    if item:
-        put("active_id", item_id)
-        put("saved_draft", item["query"])
-        put("question_widget", item["query"])
-        put("error", None)
-
-
-def clear_history():
-    put("history", [])
-    choose_question()
-
-
-def active_result():
-    return next((x for x in state("history", []) if x["id"] == state("active_id")), None)
-
-
-def store_response(query, response, wall_seconds):
-    item = {
-        "id": uuid4().hex,
-        "query": query,
-        "response": response,
-        "wall_seconds": wall_seconds,
-        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    }
-    put("history", [item, *state("history", [])][:MAX_HISTORY])
-    put("active_id", item["id"])
-    put("error", None)
-    return item
-
-
-@st.cache_data(show_spinner=False)
-def _read_json(path, mtime_ns):
-    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
-
-
-def read_data(relative_path):
-    path = DATA / relative_path
-    try:
-        return _read_json(str(path), path.stat().st_mtime_ns)
-    except (OSError, ValueError):
-        return None
-
-
-@st.cache_data(show_spinner=False)
-def _file_sha256(path, mtime_ns):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def data_hash(relative_path):
-    path = DATA / relative_path
-    try:
-        return _file_sha256(str(path), path.stat().st_mtime_ns)
-    except OSError:
-        return None
+@dataclass
+class Engine:
+    graph: object
+    lock: object
 
 
 @st.cache_resource(show_spinner=False)
-def pipeline_resource():
-    # The project uses a single local Gemini configuration. Models are shared
-    # within this Streamlit process; the lock serializes inference across tabs.
-    from src.rag_pipeline import RAGPipeline
-    return RAGPipeline(enable_document_scoped=True), RLock()
+def get_engine():
+    # Delay imports and GPU model initialization until an actual query.
+    from src.corrective_rag import CorrectiveRAG
+    return Engine(CorrectiveRAG(), threading.RLock())
 
 
-def arxiv_url(paper, page=None):
-    arxiv_id = str(paper.get("arxiv_id", ""))
-    if not re.fullmatch(r"\d{4}\.\d{4,5}(?:v\d+)?", arxiv_id):
+@st.cache_data(show_spinner=False)
+def load_json(path_str, modified_ns):
+    # modified_ns invalidates the cache after the file changes.
+    with open(path_str, "r", encoding="utf-8-sig") as file:
+        return json.load(file)
+
+
+def read_json_if_present(path):
+    if not path.is_file():
         return None
-    url = f"https://arxiv.org/pdf/{arxiv_id}"
-    if page is not None:
-        try:
-            number = int(page)
-            if number > 0:
-                url += f"#page={number}"
-        except (TypeError, ValueError):
-            pass
-    return url
-
-
-def manifest():
-    value = read_data("corpus_manifest.json")
-    return value if isinstance(value, dict) else {}
-
-
-def paper_catalog():
-    return {p["filename"]: p for p in manifest().get("papers", []) if p.get("filename")}
-
-
-def source_url(source, catalog):
-    return arxiv_url(catalog.get(source.get("source"), {}), source.get("page"))
-
-
-def title_for(filename):
-    return TITLES.get(filename, (filename, "Other"))[0]
-
-
-def pct(value):
-    return "Not available" if value is None else f"{value:.1%}"
-
-
-def ms(value):
-    return "Not available" if value is None else f"{value:,.0f} ms"
-
-
-def pretty(value):
-    return str(value or "Not available").replace("_", " ").capitalize()
-
-
-def get_error_message(exc):
-    if isinstance(exc, errors.APIError):
-        code = getattr(exc, "code", None)
-        if code == 429:
-            return "Gemini rate limit or quota reached. Wait before attempting another search."
-        if code in (401, 403):
-            return "Gemini rejected access. Check the API key and project permissions in your local .env."
-        return f"Gemini request failed (status {code or 'unknown'}). Try again when the service is available."
-    if isinstance(exc, FileNotFoundError):
-        return "A local model or index file is missing. Check data/processed and your model cache."
-    return f"Search could not complete ({type(exc).__name__}). Check your terminal, local index and Gemini configuration."
-
-
-def submit_question(question):
-    query = question.strip()
-    if not query:
-        put("active_id", None)
-        put("error", "Enter a research question before searching.")
-        return False
-    put("saved_draft", query)
-    put("active_id", None)
-    put("error", None)
-    started = perf_counter()
     try:
-        with st.spinner("Searching research passages and checking the generated answer…"):
-            pipeline, lock = pipeline_resource()
-            with lock:
-                response = pipeline.answer(query, top_k=TOP_K)
-        store_response(query, response, perf_counter() - started)
-    except Exception as exc:
-        # Do not echo exception content: SDK exceptions can include request secrets.
-        put("error", get_error_message(exc))
-    return True
+        return load_json(str(path), path.stat().st_mtime_ns)
+    except (OSError, ValueError, TypeError):
+        return None
 
 
-def apply_css():
-    st.markdown("""
-<style>
-.block-container {max-width: 1220px; padding-top: 2.5rem; padding-bottom: 4rem;}
-[data-testid="stSidebar"] {border-right: 1px solid rgba(128,148,174,.22);}
-[data-testid="stMetric"] {border: 1px solid rgba(128,148,174,.26); border-radius: 13px; padding: 1rem;}
-[data-testid="stMetricValue"] {font-weight: 650; letter-spacing: -.025em;}
-[data-testid="stForm"] {border-radius: 14px; border-color: rgba(128,148,174,.3);}
-[data-testid="stExpander"] {border-radius: 10px;}
-[data-testid="stTabs"] [role="tablist"] {gap: 1rem;}
-[data-testid="stText"], [data-testid="stText"] pre {white-space: pre-wrap !important; overflow-wrap: anywhere; line-height: 1.65;}
-[data-testid="stSidebar"] button {text-align: left;}
-</style>
-""", unsafe_allow_html=True)
+def file_sha(path):
+    h = hashlib.sha256()
+    with path.open("rb") as file:
+        for block in iter(lambda: file.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
-def sidebar():
-    with st.sidebar:
-        st.title("ScholarAI")
-        st.caption("Evidence-based research")
-        page = st.radio("Navigation", ["Research", "Paper library", "Evaluation"],
-                        key=key("page"), label_visibility="collapsed")
-        st.divider()
-        if page == "Research":
-            st.button("New question", type="primary", use_container_width=True,
-                      on_click=choose_question, key=key("new"))
-            history = state("history", [])
-            st.markdown("**Recent searches**")
-            if history:
-                with st.container(height=280, border=False):
-                    for item in history:
-                        query = item["query"]
-                        label = query if len(query) <= 44 else query[:43] + "…"
-                        st.button(label, key=key("history_" + item["id"]),
-                                  on_click=restore_result, args=(item["id"],),
-                                  help=query,
-                                  type="primary" if item["id"] == state("active_id") else "secondary",
-                                  use_container_width=True)
-                st.button("Clear history", on_click=clear_history, key=key("clear"),
-                          use_container_width=True)
-            else:
-                st.caption("Your completed searches will appear here.")
-            st.caption(f"Last {MAX_HISTORY} searches in this session only.")
-            st.divider()
-        st.markdown("**Search configuration**")
-        st.caption("Document-scoped retrieval")
-        st.caption("Relevance gate · claim verification")
-        st.caption(f"Top-k {TOP_K} · evaluated backend")
-    return page
+def corpus_summary(chunks):
+    if not isinstance(chunks, list):
+        return Counter(), {}
+    counts = Counter()
+    pages = {}
+    for chunk in chunks:
+        source = chunk.get("source", "Unknown")
+        counts[source] += 1
+        pages.setdefault(source, set()).add(chunk.get("page"))
+    return counts, pages
 
 
-def reliability_panel(response):
-    assessment = response.get("reliability") or {}
+def percent(value):
+    return "—" if value is None else f"{value * 100:.2f}%"
+
+
+def number(value):
+    return "—" if value is None else f"{value:,}"
+
+
+def seconds(value):
+    return "—" if value is None else f"{value / 1000:.2f} s"
+
+
+def readable_status(value):
+    return STATUS_LABELS.get(value, str(value or "Unknown").replace("_", " ").title())
+
+
+def baseline_answer(graph, query):
+    """Same controlled global baseline protocol as evaluate_fresh_holdout.py."""
+    from src.adaptive_search import AdaptiveSearch
+    start = time.perf_counter()
+    raw = dict(AdaptiveSearch.search(graph.pipeline.search_engine, query, top_k=TOP_K))
+    raw["selection_locked"] = True
+    initial = [item["chunk_id"] for item in raw["results"]]
+    result = graph.pipeline.answer(
+        query, top_k=TOP_K, retrieval_override=raw, atomic_claims=False
+    )
+    result["graph_diagnostics"] = {
+        "trace": ["global_retrieve", "baseline_answer_or_abstain"],
+        "corrections": 0, "correction_queries": [], "assessments": [],
+        "initial_chunk_ids": initial,
+        "final_chunk_ids": [item["chunk_id"] for item in result["retrieval"]["results"]],
+        "total_api_attempts": result["api_attempts"],
+        "total_token_usage": result["token_usage"],
+        "controller_llm_calls": 0, "controller_api_attempts": 0,
+        "controller_ms": 0.0,
+        "graph_total_ms": (time.perf_counter() - start) * 1000,
+    }
+    return result
+
+
+def run_query(question, mode):
+    engine = get_engine()
+    # Both modes reuse the same dense/BM25/reranker/LLM/NLI resources.
+    # Serialize calls for the local instance to avoid concurrent GPU inference.
+    with engine.lock:
+        if mode == "corrective_v2":
+            return engine.graph.answer(question, top_k=TOP_K)
+        if mode == "global_baseline":
+            return baseline_answer(engine.graph, question)
+        raise ValueError("Unknown retrieval mode.")
+
+
+def export_answer(question, mode_label, response):
     citation = response.get("citation_validation") or {}
-    status = assessment.get("status") or "VERIFICATION_INCONCLUSIVE"
-    label = pretty(status)
-    message = assessment.get("message", "No automated evidence assessment was available.")
-    headline = f"**{label}** — {message}"
-    if status == "EVIDENCE_SUPPORTED":
-        st.success(headline)
-    elif status == "INSUFFICIENT_INFORMATION":
-        st.info(headline)
-    else:
-        st.warning(headline)
-
-    # The headline already conveys its primary warning. Preserve other warnings.
-    represented = {
-        "POTENTIAL_EVIDENCE_CONFLICT": {"Potentially contradictory evidence detected."},
-        "INCOMPLETE_GENERATION": {"The generated answer may be incomplete."},
-        "CITATION_ISSUES": {"Missing or invalid citation references detected.", "Claim-level citation issues detected."},
-        "VERIFICATION_UNAVAILABLE": {"Automatic semantic verification could not be completed."},
-    }.get(status, set())
-    for warning in dict.fromkeys(assessment.get("warnings", [])):
-        if warning not in represented:
-            st.caption(warning)
-    if citation.get("abstained"):
-        explanation = {
-            "relevance_gate": "The relevance gate rejected this query before Gemini generation.",
-            "llm": "Gemini examined the retrieved passages and abstained.",
-            "empty_context": "No usable evidence was available before generation.",
-        }.get(response.get("abstention_stage"), "Answering was skipped because evidence was insufficient.")
-        st.caption(explanation)
-    st.caption(ADVISORY)
-
-
-def evidence_sources(response):
-    supplied = response.get("evidence_sources") or {}
-    citation = response.get("citation_validation") or {}
-    resolved = citation.get("resolved_sources") or []
-    cited_ids = {x.get("reference_id") for x in resolved}
-    sources = {str(k): v for k, v in supplied.items()}
-    for src in resolved:
-        if src.get("reference_id"):
-            sources.setdefault(src["reference_id"], src)
-    return sources, cited_ids
-
-
-def source_sort(ref):
-    match = re.fullmatch(r"S(\d+)", ref)
-    return (0, int(match.group(1))) if match else (1, ref)
-
-
-def answer_panel(item, catalog):
-    response = item["response"]
-    citation = response.get("citation_validation") or {}
-    st.markdown(response.get("answer", "No answer available."), unsafe_allow_html=False)
-    resolved = citation.get("resolved_sources") or []
-    if resolved:
-        with st.expander("Open cited papers", expanded=False):
-            for src in resolved:
-                link = source_url(src, catalog)
-                source_label = f"{src.get('reference_id', '?')} · {src.get('source', '?')} · PDF page {src.get('page', '?')}"
-                if link:
-                    st.markdown(f"[{source_label}]({link})")
-                else:
-                    st.text(source_label)
-            st.caption("Use Evidence to inspect the exact supplied passages.")
-    invalid = citation.get("invalid_ids") or []
-    if invalid:
-        st.caption("Unresolved references: " + ", ".join(map(str, invalid)))
-    st.download_button("Download research report", data=make_report(item, catalog),
-                       file_name="scholarai_report.md", mime="text/markdown",
-                       key=key("download_" + item["id"]))
-
-
-def evidence_panel(item, catalog):
-    response = item["response"]
-    sources, cited_ids = evidence_sources(response)
-    citation = response.get("citation_validation") or {}
-    st.subheader("Research evidence")
-    st.caption("Cited passages are references used in the generated answer. Other passages were supplied to the model but not cited.")
-    st.write(f"**{len(cited_ids)} cited passages · {len(sources)} supplied passages**")
-    if citation.get("invalid_ids"):
-        st.warning("Unresolved citation IDs: " + ", ".join(map(str, citation["invalid_ids"])))
-    if not sources:
-        st.info("No passages were supplied to the generator. See Performance for the retrieval and abstention diagnostics.")
-        return
-    options = ["Cited passages", "All supplied passages", "Uncited passages"]
-    scope = st.radio("Show", options, horizontal=True, key=key("scope_" + item["id"]),
-                     index=0 if cited_ids else 1)
-    visible = [ref for ref in sorted(sources, key=source_sort)
-               if scope == "All supplied passages" or
-               (scope == "Cited passages" and ref in cited_ids) or
-               (scope == "Uncited passages" and ref not in cited_ids)]
-    if not visible:
-        st.info("No passages match this filter.")
-        return
-    ref = st.selectbox("Inspect reference", visible,
-                       format_func=lambda r: f"{r} · {sources[r].get('source', '?')} · page {sources[r].get('page', '?')}",
-                       key=key("ref_" + item["id"] + "_" + scope.replace(" ", "_")))
-    src = sources[ref]
-    with st.container(border=True):
-        st.markdown(f"**{ref} · {title_for(src.get('source', 'Unknown'))}**")
-        st.caption(f"{src.get('source', '?')} · PDF page {src.get('page', '?')} · {'Cited' if ref in cited_ids else 'Not cited'}")
-        link = source_url(src, catalog)
-        if link:
-            st.link_button("Open paper at PDF page", link)
-        st.text(src.get("text", "Passage not available."))
-        st.caption(f"Chunk ID: {src.get('chunk_id', 'Not available')}")
-    st.caption("A valid reference ID identifies a supplied passage; it does not establish factual or semantic support.")
-
-
-def claim_panel(item):
-    response = item["response"]
-    report = response.get("semantic_verification")
-    if not report:
-        reason = response.get("verification_skip_reason")
-        if (response.get("citation_validation") or {}).get("abstained"):
-            reason = "abstained"
-        st.info("Semantic verification was not performed: " + pretty(reason) + ".")
-        failure = response.get("verification_error")
-        if failure:
-            st.caption(failure.get("message", "Verification failed. Review the evidence manually."))
-        return
-    claims = report.get("claims") or []
-    counts = report.get("status_counts") or {}
-    total = report.get("total_claims", len(claims))
-    supported = counts.get("SUPPORTED", 0)
-    a, b, c = st.columns(3)
-    a.metric("Extracted claims", total)
-    b.metric("Supported claims", supported)
-    c.metric("Estimated claim support", pct(report.get("support_ratio")))
-    st.caption("This is the verifier's estimate over extracted claims, not answer accuracy. An unverified claim is not necessarily false.")
-    if not claims:
-        st.info("No claims were extracted.")
-        return
-    st.write(" · ".join(f"{pretty(status)}: {count}" for status, count in counts.items() if count))
-    statuses = sorted({x.get("verification_status", "UNKNOWN") for x in claims})
-    selected = st.selectbox("Filter claims", ["All", *statuses],
-                            format_func=pretty, key=key("claim_filter_" + item["id"]))
-    for claim in claims:
-        status = claim.get("verification_status", "UNKNOWN")
-        if selected != "All" and status != selected:
-            continue
-        with st.expander(f"{claim.get('claim_id', '?')} · {pretty(status)}"):
-            st.write(claim.get("text", ""))
-            refs = claim.get("citation_ids", [])
-            st.caption("Citation IDs: " + (", ".join(refs) or "None"))
-            if claim.get("invalid_citation_ids"):
-                st.warning("Invalid citation IDs: " + ", ".join(claim["invalid_citation_ids"]))
-            rows = []
-            for pair in claim.get("verification_results", []):
-                scores = pair.get("scores") or {}
-                rows.append({
-                    "References": ", ".join(pair.get("reference_ids", [])),
-                    "Assessment": pretty(pair.get("verification_status")),
-                    "Entailment": pct(scores.get("entailment")),
-                    "Neutral": pct(scores.get("neutral")),
-                    "Contradiction": pct(scores.get("contradiction")),
-                })
-            if rows:
-                st.dataframe(rows, hide_index=True, use_container_width=True)
-                st.caption("NLI scores are model outputs, not calibrated probabilities of factual correctness.")
-
-
-def performance_panel(item):
-    response = item["response"]
-    timings = response.get("timings") or {}
-    retrieval = response.get("retrieval") or {}
-    usage = response.get("token_usage") or {}
-    tokens = usage.get("total_tokens")
-    llm = response.get("llm_called")
-    if llm is False and tokens is None:
-        tokens = 0
-    a, b, c = st.columns(3)
-    a.metric("Pipeline latency", f"{timings['total_ms'] / 1000:.2f} s" if "total_ms" in timings else "N/A")
-    b.metric("Retrieval latency", ms(timings.get("retrieval_ms")))
-    c.metric("Total tokens", f"{tokens:,}" if tokens is not None else "N/A")
-    st.caption(f"Observed search time: {item['wall_seconds']:.2f} s (includes model initialization or queueing, if any). Pipeline latency starts inside the backend.")
-    st.write(f"**Retrieval strategy:** {pretty(retrieval.get('strategy') or response.get('strategy'))}")
-    st.write(f"**Generation model:** {response.get('model', 'Not available')}")
-    st.write(f"**Gemini called:** {'Yes' if llm else 'No' if llm is False else 'Unknown'}")
-    if response.get("abstention_stage"):
-        st.write(f"**Abstention stage:** {pretty(response['abstention_stage'])}")
-    rows = [{"Stage": pretty(name.removesuffix("_ms")), "Milliseconds": round(value, 2)}
-            for name, value in timings.items()
-            if name != "total_ms" and isinstance(value, (int, float))]
-    if rows:
-        st.dataframe(rows, hide_index=True, use_container_width=True)
-    with st.expander("Retrieval and API diagnostics"):
-        gate = response.get("relevance_gate") or {}
-        balancing = retrieval.get("rank_balancing")
-        st.json({
-            "relevance_gate": gate,
-            "rank_balancing": balancing,
-            "retrieved_chunks": len(retrieval.get("results", [])),
-            "candidate_count": retrieval.get("candidate_count"),
-            "api_attempts": response.get("api_attempts"),
-            "retry_count": response.get("retry_count"),
-            "token_usage": usage,
-            "finish_reason": response.get("finish_reason"),
-            "citation_status": (response.get("citation_validation") or {}).get("status"),
-            "verification_performed": response.get("verification_performed"),
-        })
-
-
-def make_report(item, catalog):
-    response = item["response"]
-    assessment = response.get("reliability") or {}
-    citation = response.get("citation_validation") or {}
-    report = response.get("semantic_verification") or {}
+    reliability = response.get("reliability") or {}
+    diag = response.get("graph_diagnostics") or {}
     lines = [
-        "# ScholarAI research report", "", f"Generated: {item['created_at']}", "",
-        "## Question", "", item["query"], "",
-        "## Evidence assessment", "", pretty(assessment.get("status")), "",
-        assessment.get("message", ""), ADVISORY, "",
+        "# ScholarAI 2.0 research answer", "", f"Mode: {mode_label}",
+        "", "## Question", "", question, "", "## Answer", "", response.get("answer", ""),
+        "", "## Cited evidence", ""
     ]
-    lines.extend(f"- {warning}" for warning in assessment.get("warnings", []))
-    lines += ["", "## Answer", "", response.get("answer", ""), "", "## Cited passages", ""]
-    for src in citation.get("resolved_sources", []):
-        lines += [
-            f"### {src.get('reference_id')} — {src.get('source')} (PDF page {src.get('page')})",
-            f"Chunk: {src.get('chunk_id')}", "",
-        ]
-        link = source_url(src, catalog)
-        if link:
-            lines.append(f"Paper: {link}")
-        lines.extend("> " + line for line in str(src.get("text", "")).splitlines())
-        lines.append("")
-    if not citation.get("resolved_sources"):
-        lines.append("No references cited.")
-    lines += ["", "## Claim verification", "",
-              f"Estimated support: {pct(report.get('support_ratio'))}", ""]
-    for claim in report.get("claims", []):
-        lines.append(f"- {claim.get('claim_id')} ({pretty(claim.get('verification_status'))}): {claim.get('text', '')}")
-    if not report:
-        lines.append("Not performed.")
-    lines += ["", "## Diagnostics", "",
-              f"- Model: {response.get('model', 'Unknown')}",
-              f"- LLM called: {response.get('llm_called', 'Unknown')}",
-              f"- Abstention stage: {response.get('abstention_stage') or 'None'}",
-              f"- Citation status: {citation.get('status', 'Unknown')}",
-              f"- Observed search time: {item['wall_seconds']:.2f} seconds"]
+    sources = citation.get("resolved_sources") or []
+    if not sources:
+        lines.append("No resolved citation references.")
+    for src in sources:
+        lines.append(
+            f"- [{src.get('reference_id', '?')}] {src.get('source', '?')}, "
+            f"PDF page {src.get('page', '?')} — {src.get('chunk_id', '?')}"
+        )
+    lines += [
+        "", "## Execution", "",
+        f"- Workflow: {' → '.join(diag.get('trace', []))}",
+        f"- Automated assessment: {readable_status(reliability.get('status'))}",
+        "- NLI and citation checks are advisory; inspect the cited papers.",
+    ]
     return "\n".join(lines)
 
 
-def research_page():
-    st.title("Research workspace")
-    st.write("Ask a complete question about the indexed papers and inspect the evidence behind the answer.")
-    summary = manifest().get("summary", {})
-    if summary.get("successful_papers") is not None:
-        st.caption(f"{summary['successful_papers']} indexed papers · {summary.get('total_pages', '?')} PDF pages")
-    presets = [
-        ("Explain RAG", "What is retrieval-augmented generation?"),
-        ("LoRA", "How does LoRA reduce the number of trainable parameters?"),
-        ("Compare papers", "Compare RAG and REALM in how they maintain the document index during training."),
-        ("Abstention test", "What is a cat?"),
-    ]
-    for col, (label, query) in zip(st.columns(4), presets):
-        col.button(label, key=key("preset_" + label), on_click=choose_question,
-                   args=(query,), use_container_width=True)
-    if key("question_widget") not in st.session_state:
-        put("question_widget", state("saved_draft", ""))
-    with st.form(key("query_form")):
-        question = st.text_area("Research question", key=key("question_widget"),
-                                placeholder="Ask about an architecture, method, finding or comparison…",
-                                height=105, max_chars=3000)
-        submitted = st.form_submit_button("Search papers", type="primary", use_container_width=True)
-    if submitted:
-        if submit_question(question):
-            # A fresh run updates the sidebar immediately. No generation on rerun.
-            st.rerun()
-
-    if state("error"):
-        st.error(state("error"))
-    item = active_result()
-    if not item:
-        if not state("error"):
-            st.info("Choose an example or enter a question. A search only runs when you click Search papers.")
-        return
-
-    response = item["response"]
+def show_reliability(response):
+    reliability = response.get("reliability") or {}
     citation = response.get("citation_validation") or {}
-    st.divider()
-    st.caption("Last selected search result")
-    st.subheader(item["query"])
-    reliability_panel(response)
-    resolved = citation.get("resolved_sources") or []
-    a, b, c = st.columns(3)
-    a.metric("Cited papers", len({src.get("source") for src in resolved}))
-    b.metric("Pipeline time", f"{response['timings']['total_ms'] / 1000:.2f} s"
-             if "total_ms" in (response.get("timings") or {}) else "N/A")
-    c.metric("Gemini called", "Yes" if response.get("llm_called") else "No" if response.get("llm_called") is False else "Unknown")
-    catalog = paper_catalog()
-    answer, evidence, claims, performance = st.tabs(["Answer", "Evidence", "Claim verification", "Performance"])
-    with answer:
-        answer_panel(item, catalog)
-    with evidence:
-        evidence_panel(item, catalog)
-    with claims:
-        claim_panel(item)
-    with performance:
-        performance_panel(item)
+    status = reliability.get("status")
+    msg = reliability.get("message") or ""
+    if citation.get("abstained"):
+        st.warning("**Insufficient evidence** — the system declined to give a full answer.")
+        if response.get("abstention_reason"):
+            st.caption("Reason: " + str(response["abstention_reason"]).replace("_", " "))
+    elif status == "EVIDENCE_SUPPORTED":
+        st.info("**Automated check:** extracted claims were classified as supported. Review the citations.")
+    elif status:
+        st.warning("**" + readable_status(status) + "** — " + msg)
+    for warning in reliability.get("warnings") or []:
+        st.caption(str(warning))
+    st.caption("Citation IDs and NLI predictions are not guarantees of factual correctness.")
 
 
-def library_page():
-    st.title("Paper library")
-    catalog = paper_catalog()
-    if not catalog:
-        st.warning("Restore data/corpus_manifest.json to display the indexed library.")
+def source_card(src, cited=False):
+    ref = src.get("reference_id", "?")
+    name = src.get("source", "Unknown")
+    page = src.get("page", "?")
+    label = f"[{ref}] {name} · PDF page {page}"
+    if cited:
+        label += " — cited"
+    with st.expander(label):
+        st.caption("Chunk ID: " + str(src.get("chunk_id", "Unknown")))
+        st.text(src.get("text", "Passage unavailable."))
+
+
+def evidence_panel(response):
+    citation = response.get("citation_validation") or {}
+    context = response.get("evidence_sources") or {}
+    cited_ids = set(citation.get("valid_ids") or [])
+    st.subheader("Evidence")
+    st.caption("The passages below were supplied to the answer generator.")
+    if not context:
+        st.info("No generation context was sent. Inspect the retrieval results in the workflow tab.")
         return
-    summary = manifest().get("summary", {})
-    chunks = read_data("processed/validated_chunks.json")
-    counts = Counter(c.get("source") for c in chunks) if isinstance(chunks, list) else {}
-    a, b, c = st.columns(3)
-    a.metric("Indexed papers", len(catalog))
-    b.metric("PDF pages", summary.get("total_pages", "N/A"))
-    c.metric("Validated chunks", len(chunks) if isinstance(chunks, list) else "N/A")
-    left, right = st.columns([2, 1])
-    search = left.text_input("Search papers", placeholder="Title, filename, arXiv ID…").strip().casefold()
-    topics = sorted({TITLES.get(f, (f, "Other"))[1] for f in catalog})
-    topic = right.selectbox("Topic", ["All topics", *topics])
-    filtered = []
-    for name, paper in catalog.items():
-        title, category = TITLES.get(name, (name, "Other"))
-        if topic != "All topics" and topic != category:
-            continue
-        if search not in f"{name} {title} {category} {paper.get('arxiv_id', '')}".casefold():
-            continue
-        filtered.append((name, paper, title, category))
-    st.caption(f"{len(filtered)} of {len(catalog)} papers")
-    for name, paper, title, category in sorted(filtered, key=lambda x: x[2].casefold()):
-        with st.container(border=True):
-            content, actions = st.columns([5, 1.3])
-            content.markdown(f"**{title}**")
-            content.caption(f"{category} · {name} · {paper.get('pages', '?')} PDF pages"
-                            + (f" · {counts[name]} chunks" if name in counts else ""))
-            url = arxiv_url(paper)
-            if url:
-                with actions:
-                    st.link_button("Open paper", url, use_container_width=True)
-    if not filtered:
-        st.info("No paper matches the current filters.")
+    cited = [src for ref, src in context.items() if ref in cited_ids]
+    uncited = [src for ref, src in context.items() if ref not in cited_ids]
+    st.write(f"{len(cited)} cited passages · {len(context)} context passages")
+    if not cited:
+        st.warning("No valid cited passage IDs in the answer.")
+    for source in cited:
+        source_card(source, cited=True)
+    if uncited:
+        st.markdown("**Other context passages**")
+        for source in uncited:
+            source_card(source)
 
 
-def evaluation_page():
-    st.title("Evaluation dashboard")
-    st.write("Measured results from the saved final holdout. Viewing this page does not call Gemini.")
-    baseline = read_data("evaluation/final_holdout_baseline_results.json")
-    enhanced = read_data("evaluation/final_holdout_enhanced_results.json")
-    public_mode = not (isinstance(baseline, dict) and isinstance(enhanced, dict))
-    if public_mode:
-        baseline = read_data("evaluation_public/final_holdout_baseline_results.json")
-        enhanced = read_data("evaluation_public/final_holdout_enhanced_results.json")
-    if not isinstance(baseline, dict) or not isinstance(enhanced, dict):
-        st.warning("No matched local or public holdout results were found.")
+def workflow_panel(response, mode_label):
+    diag = response.get("graph_diagnostics") or {}
+    retrieval = response.get("retrieval") or {}
+    gate = response.get("relevance_gate") or {}
+    st.subheader("Execution trace")
+    trace = diag.get("trace") or []
+    if trace:
+        st.code(" → ".join(trace), language=None)
+    else:
+        st.caption("No trace available.")
+    metrics = st.columns(4)
+    metrics[0].metric("Latency", seconds(diag.get("graph_total_ms")))
+    metrics[1].metric("Corrections", number(diag.get("corrections", 0)))
+    metrics[2].metric("API attempts", number(diag.get("total_api_attempts")))
+    metrics[3].metric("Known total tokens", number((diag.get("total_token_usage") or {}).get("total_tokens")))
+    st.caption("Live latency may include the initial lazy NLI model load. API attempts include controller and answer generation.")
+    st.write("**Retrieval strategy:**", str(retrieval.get("strategy", "Unknown")).replace("_", " "))
+    st.write("**Relevance gate:**", "Blocked" if gate.get("blocked") else "Passed" if gate.get("accepted") else "Not accepted")
+    top_score = gate.get("top_score")
+    if top_score is not None:
+        st.caption(f"Top relevance logit: {top_score:.3f} · threshold: {gate.get('threshold')}")
+    st.write(f"**Final selected passages:** {len(retrieval.get('results') or [])} · "
+             f"**Generation context:** {response.get('context_characters', 0):,} characters")
+    initial = diag.get("initial_chunk_ids") or []
+    final = diag.get("final_chunk_ids") or []
+    if initial or final:
+        with st.expander("Initial and final retrieval IDs"):
+            st.write("Initial:", initial)
+            st.write("Final:", final)
+    assessments = diag.get("assessments") or []
+    if assessments:
+        st.markdown("#### Evidence sufficiency assessments")
+        for index, a in enumerate(assessments, start=1):
+            with st.expander(f"Assessment {index} — " +
+                             ("sufficient" if a.get("sufficient") else "insufficient"),
+                             expanded=index == len(assessments)):
+                if a.get("error"):
+                    st.warning(str(a["error"]))
+                for f in a.get("facets") or []:
+                    status = str(f.get("status", "unknown")).upper()
+                    st.write("**" + status + "** — " + str(f.get("requirement", "")))
+                    if f.get("source"):
+                        st.caption("Source: " + str(f["source"]))
+                    if f.get("search_query"):
+                        st.caption("Search query: " + str(f["search_query"]))
+                    for e in f.get("evidence") or []:
+                        st.caption(str(e.get("chunk_id", "")))
+                        quote = e.get("quote") or e.get("text") or e.get("anchor_text")
+                        if quote:
+                            st.text(str(quote))
+    corrections = diag.get("correction_queries") or []
+    if corrections:
+        st.markdown("#### Corrective searches")
+        for n, correction in enumerate(corrections, start=1):
+            with st.expander(f"Search {n} · {correction.get('source') or 'global'}"):
+                st.write(correction.get("query", ""))
+                st.write("Inserted:", correction.get("inserted_chunk_ids", []))
+                st.write("Removed:", correction.get("removed_chunk_ids", []))
+    elif mode_label == "Global baseline":
+        st.caption("The global baseline does not use the LangGraph assessment/correction loop.")
+    st.markdown("#### Retrieved passages")
+    for i, item in enumerate(retrieval.get("results") or [], start=1):
+        with st.expander(f"Rank {i} · {item.get('source', '?')} · PDF page {item.get('page', '?')}"):
+            st.caption("Chunk ID: " + str(item.get("chunk_id", "?")))
+            st.text(item.get("text", ""))
+
+
+def verification_panel(response):
+    st.subheader("Claim-level verification")
+    st.caption("NLI is an advisory model. Unverified does not imply false, and even supported claims require review.")
+    v = response.get("semantic_verification") or {}
+    if not response.get("verification_performed") or not v:
+        reason = response.get("verification_skip_reason")
+        st.info("Verification was not performed." + (f" Reason: {reason}." if reason else ""))
         return
-    if public_mode:
-        st.caption("Public metrics-only snapshot. Generated answers and raw passages are not included.")
-    summary = enhanced.get("summary", {})
-    config = enhanced.get("config", {})
-    current_matches = (
-        config.get("dataset_sha256") == data_hash("evaluation/final_holdout.json")
-        and config.get("corpus_sha256") == data_hash("processed/validated_chunks.json")
-        and config.get("dataset_sha256") is not None
-        and config.get("corpus_sha256") is not None
-        and config.get("top_k") == TOP_K
+    counts = v.get("status_counts") or {}
+    cols = st.columns(3)
+    cols[0].metric("Extracted claims", number(v.get("total_claims")))
+    cols[1].metric("NLI-supported", number(counts.get("SUPPORTED", 0)))
+    cols[2].metric("Estimated support", percent(v.get("support_ratio")))
+    st.dataframe(
+        pd.DataFrame([{"Classification": k.replace("_", " ").title(), "Claims": val}
+                      for k, val in counts.items()]),
+        hide_index=True, use_container_width=True
     )
-    if not current_matches:
-        st.warning("The saved evaluation could not be matched to the current dataset, corpus and top-k. Results below describe the archived experiment, not necessarily the current runtime.")
-    records = enhanced.get("records", [])
-    neg = [r for r in records if r.get("answerable") is False]
-    pos = [r for r in records if r.get("answerable") is True]
-    a, b, c = st.columns(3)
-    a.metric("Completed holdout", len(records))
-    b.metric("Unanswerable abstention", pct(summary.get("negative_abstention_rate")))
-    c.metric("Answerable non-abstention", pct(summary.get("answerable_non_abstention_rate")))
-    no_answer = sum(bool(r.get("abstained")) for r in neg)
-    answered = sum(not bool(r.get("abstained")) for r in pos)
-    st.caption(f"Abstained on {no_answer}/{len(neg)} unanswerable questions; answered {answered}/{len(pos)} answerable questions.")
-    early = sum(r.get("abstention_stage") == "relevance_gate" for r in neg)
-    late = sum(r.get("abstention_stage") == "llm" for r in neg)
-    st.write(f"**Early rejection:** {early} · **Generation-time abstention:** {late}")
-    st.caption("Early rejection avoids generation. Generation-time abstention still uses the LLM.")
+    for claim in v.get("claims") or []:
+        title = f"{claim.get('claim_id', '?')} · {claim.get('verification_status', 'Unknown')}"
+        with st.expander(title):
+            st.write(claim.get("text", ""))
+            st.caption("Citation IDs: " + (", ".join(claim.get("citation_ids") or []) or "None"))
+            pair_rows = []
+            for pair in claim.get("verification_results") or []:
+                scores = pair.get("scores") or {}
+                pair_rows.append({
+                    "References": ", ".join(pair.get("reference_ids") or []),
+                    "Result": pair.get("verification_status"),
+                    "Entailment": percent(scores.get("entailment")),
+                    "Contradiction": percent(scores.get("contradiction")),
+                    "Neutral": percent(scores.get("neutral")),
+                    "Reason": pair.get("reason"),
+                })
+            if pair_rows:
+                st.dataframe(pd.DataFrame(pair_rows), hide_index=True, use_container_width=True)
 
-    st.divider()
-    st.subheader("Matched multi-document comparison")
-    bcfg = baseline.get("config", {})
-    same_config = all(bcfg.get(k) is not None and bcfg.get(k) == config.get(k)
-                      for k in ("dataset_sha256", "corpus_sha256", "top_k"))
-    same_config = same_config and baseline.get("model") is not None and baseline.get("model") == enhanced.get("model")
-    b_ids = {r.get("id") for r in baseline.get("records", []) if r.get("category") == "multi_document"}
-    e_ids = {r.get("id") for r in records if r.get("category") == "multi_document"}
-    if same_config and b_ids and b_ids == e_ids:
-        bsum = baseline.get("summary_by_category", {}).get("multi_document", {})
-        esum = enhanced.get("summary_by_category", {}).get("multi_document", {})
-        rows = []
-        for label, name, formatter in [
-            ("Answerable non-abstention", "answerable_non_abstention_rate", pct),
-            ("Context evidence recall", "context_evidence_recall", pct),
-            ("Complete document coverage", "complete_document_coverage", pct),
-            ("Valid citation reference rate", "valid_citation_rate_non_abstained", pct),
-            ("Estimated claim support", "claim_support_ratio", pct),
-            ("Mean retrieval latency", "average_retrieval_ms", ms),
-            ("Mean end-to-end latency", "average_end_to_end_ms", ms),
-        ]:
-            rows.append({"Metric": label, "Baseline": formatter(bsum.get(name)),
-                         "Enhanced": formatter(esum.get(name))})
-        st.caption(f"Same {len(b_ids)} questions, corpus, generation model and top-k. Baseline disables document-scoped retrieval.")
-        comparison = []
-        for label, metric in [("Answer rate", "answerable_non_abstention_rate"),
-                              ("Evidence recall", "context_evidence_recall"),
-                              ("Document coverage", "complete_document_coverage"),
-                              ("Claim support", "claim_support_ratio")]:
-            bval, eval_ = bsum.get(metric), esum.get(metric)
-            if bval is not None and eval_ is not None:
-                comparison.append({"Metric": label, "Baseline": bval * 100,
-                                   "Enhanced": eval_ * 100})
-        if comparison:
-            st.caption("Matched comparison · percentages")
-            left, right = st.columns(2)
-            for column, method in [(left, "Baseline"), (right, "Enhanced")]:
-                with column:
-                    st.markdown(f"**{method}**")
-                    for row in comparison:
-                        value = row[method]
-                        st.progress(max(0.0, min(1.0, value / 100)),
-                                    text=f"{row['Metric']} · {value:.1f}%")
-        st.dataframe(rows, hide_index=True, use_container_width=True)
-        st.caption("Evidence recall measures annotated passage coverage. Citation ID validity and semantic claim support are not factual accuracy; the automated support metric does not establish that an answer is incorrect.")
-    else:
-        st.warning("The baseline and enhanced runs could not be confirmed as matched. Comparison omitted.")
 
+def ask_page():
+    st.header("Research assistant")
+    st.caption("Ask research questions about the indexed papers. Each question is evaluated independently.")
+    if "question" not in st.session_state:
+        st.session_state.question = ""
+    st.radio("Retrieval mode", tuple(MODES), horizontal=True, key="scholar_mode",
+             help="Corrective RAG uses source-conditioned retrieval and LangGraph; the baseline uses global adaptive retrieval.")
+    examples = st.columns(3)
+    for col, (label, example) in zip(examples, EXAMPLES):
+        col.button(label, key="example_" + label, use_container_width=True,
+                   on_click=set_question, args=(example,))
+    with st.form("question_form"):
+        question = st.text_area(
+            "Your research question", key="question", height=110,
+            placeholder="What would you like to understand about the papers?",
+            max_chars=2500
+        )
+        submitted = st.form_submit_button("Ask ScholarAI", type="primary", use_container_width=True)
+    if submitted:
+        query = (question or "").strip()
+        if not query:
+            st.warning("Please enter a question.")
+        else:
+            mode_label = st.session_state.scholar_mode
+            try:
+                with st.spinner("Retrieving, assessing evidence and generating an answer. The first query also loads the models..."):
+                    response = run_query(query, MODES[mode_label])
+                st.session_state["scholar_last"] = {
+                    "question": query, "mode": mode_label, "response": response
+                }
+            except Exception as error:
+                # Display a safe actionable message without exposing credentials or raw API errors.
+                if str(getattr(error, "code", "")) == "429":
+                    st.error("Gemini quota or rate limit reached. Wait until the quota resets, then submit again.")
+                else:
+                    st.error(f"Could not complete this question ({type(error).__name__}). "
+                             "Check that the project artifacts, .env key, model access and local dependencies are available.")
+                if st.session_state.get("scholar_last"):
+                    st.caption("The previous successful result is shown below.")
+    saved = st.session_state.get("scholar_last")
+    if saved is None:
+        st.info("Submit a question to see its answer, cited passages, execution trace and claim verification.")
+        return
     st.divider()
-    st.subheader("Holdout records")
-    categories = sorted({r.get("category", "Other") for r in records})
-    category = st.selectbox("Question category", ["All categories", *categories],
-                            format_func=pretty, key=key("eval_category"))
-    visible = [r for r in records if category == "All categories" or r.get("category") == category]
-    if visible:
-        st.dataframe([{
-            "ID": r.get("id"),
-            "Question": r.get("question"),
-            "Category": pretty(r.get("category")),
-            "Answerable": r.get("answerable"),
-            "Abstained": r.get("abstained"),
-            "Stage": pretty(r.get("abstention_stage")),
-            "Context evidence recall": pct(r.get("context_evidence_recall")),
-            "Estimated claim support": pct(r.get("support_ratio")),
-        } for r in visible], hide_index=True, use_container_width=True)
-        selected = st.selectbox("Inspect a saved result", list(range(len(visible))),
-                                format_func=lambda i: f"{visible[i].get('id')} · {visible[i].get('question')}",
-                                key=key("eval_record_" + category))
-        result = visible[selected]
-        with st.expander("Saved result details", expanded=False):
-            if public_mode:
-                st.write("Generated answer and source passages are retained in the local evaluation, not the public export.")
-            else:
-                st.write(result.get("generated_answer", "Answer unavailable."))
-            assessment = result.get("reliability") or {}
-            st.caption(pretty(assessment.get("status")) + (" — " + assessment["message"] if assessment.get("message") else ""))
+    response = saved["response"]
+    st.markdown("### " + "Answer")
+    st.write(saved["question"])
+    st.caption(f"{saved['mode']} · {response.get('model', 'Unknown model')} · top-{TOP_K} retrieval")
+    answer_tab, workflow_tab, claims_tab = st.tabs(["Answer & evidence", "Workflow", "Claim verification"])
+    with answer_tab:
+        answer_col, evidence_col = st.columns([1.65, 1.05], gap="large")
+        with answer_col:
+            with st.container(border=True):
+                show_reliability(response)
+                st.markdown(response.get("answer", ""), unsafe_allow_html=False)
+                st.download_button("Export answer (.md)",
+                                   export_answer(saved["question"], saved["mode"], response),
+                                   file_name="scholarai_answer.md", mime="text/markdown",
+                                   use_container_width=True)
+        with evidence_col:
+            evidence_panel(response)
+    with workflow_tab:
+        workflow_panel(response, saved["mode"])
+    with claims_tab:
+        verification_panel(response)
+
+
+def set_question(value):
+    st.session_state.question = value
+
+
+def benchmark_page():
+    st.header("Benchmark results")
+    st.caption("Stored results from the frozen holdout; opening this page never executes the benchmark.")
+    report = read_json_if_present(REPORT)
+    if not isinstance(report, dict) or not report.get("complete") or report.get("completed_runs") != 80:
+        st.warning("Completed 80-run comparison report not available. Place "
+                   "data/evaluation/v2_fresh_holdout_comparison.json in the project.")
+        return
+    if FREEZE.is_file():
+        if report.get("system_freeze_sha256") != file_sha(FREEZE):
+            st.warning("Report and local system-freeze manifest do not match. Results are not displayed.")
+            return
     else:
-        st.info("No completed records match this category.")
-    st.download_button("Download public metrics JSON" if public_mode else "Download local evaluation JSON (includes excerpts)", json.dumps(enhanced, indent=2, ensure_ascii=False),
-                       file_name="final_holdout_enhanced_results.json", mime="application/json",
-                       key=key("eval_download"))
+        st.caption("Local system-freeze manifest is missing; displaying the saved report without rechecking that fingerprint.")
+    try:
+        both = report["summary"]["by_mode"]
+        base = both["global_baseline"]["overall"]
+        v2 = both["corrective_v2"]["overall"]
+        assert base["questions"] == v2["questions"] == 40
+        multi_base = both["global_baseline"]["by_category"]["multi_document"]
+        multi_v2 = both["corrective_v2"]["by_category"]["multi_document"]
+    except (KeyError, TypeError, AssertionError):
+        st.error("Stored report has an unexpected schema.")
+        return
+    st.markdown("#### Retrieval performance")
+    c = st.columns(3)
+    for col, title, b, v in [
+        (c[0], "Evidence Recall@10", base["final_evidence_recall"], v2["final_evidence_recall"]),
+        (c[1], "Multi-document Recall@10", multi_base["final_evidence_recall"], multi_v2["final_evidence_recall"]),
+        (c[2], "Document Recall@10", base["mean_final_document_recall"], v2["mean_final_document_recall"]),
+    ]:
+        col.metric(title, percent(v), f"{(v - b) * 100:+.2f} pp")
+    chart_frame = pd.DataFrame({
+        "Global baseline": [base["final_evidence_recall"] * 100,
+                            multi_base["final_evidence_recall"] * 100,
+                            base["mean_final_document_recall"] * 100],
+        "Corrective RAG": [v2["final_evidence_recall"] * 100,
+                           multi_v2["final_evidence_recall"] * 100,
+                           v2["mean_final_document_recall"] * 100],
+    }, index=["Overall evidence", "Multi-document evidence", "Document recall"])
+    st.bar_chart(chart_frame, stack=False, horizontal=True, use_container_width=True,
+                 color=["#8497a8", "#16786d"])
+    st.caption("Recall (%) over annotated evidence or expected papers for answerable questions.")
+    st.markdown("#### End-to-end trade-offs")
+    metrics = [
+        ("Answerable coverage", "answerable_coverage", percent),
+        ("Unanswerable abstention", "unanswerable_abstention_rate", percent),
+        ("Answerability decision accuracy (not factual accuracy)", "answerability_decision_accuracy", percent),
+        ("Generation context evidence recall", "generation_context_evidence_recall", percent),
+        ("Citation ID validity", "citation_id_validity_rate", percent),
+        ("NLI-estimated claim support (micro)", "micro_nli_claim_support", percent),
+        ("Mean latency", "mean_graph_latency_ms", seconds),
+        ("API attempts", "total_api_attempts", number),
+        ("Known total tokens", "known_total_tokens", number),
+    ]
+    table = pd.DataFrame([{
+        "Metric": name, "Global baseline": formatter(base.get(key)),
+        "Corrective RAG": formatter(v2.get(key))
+    } for name, key, formatter in metrics])
+    st.dataframe(table, hide_index=True, use_container_width=True)
+    st.caption("40 questions per mode (28 answerable and 12 unanswerable). Top-10 retrieval and a common context budget. "
+               "Baseline is a controlled v1-style global retrieval comparison, not the historical release.")
+    review = read_json_if_present(REVIEW)
+    if isinstance(review, dict) and review.get("input_sha256") == file_sha(REPORT):
+        try:
+            rb = review["summary"]["global_baseline"]
+            rv = review["summary"]["corrective_v2"]
+            st.markdown("#### Separate answer correctness review")
+            st.dataframe(pd.DataFrame([
+                {"Metric": "Fully correct / 28 answerable",
+                 "Global baseline": f"{rb['label_counts']['fully_correct']}/28",
+                 "Corrective RAG": f"{rv['label_counts']['fully_correct']}/28"},
+                {"Metric": "Fully correct among automatically detected non-abstained answers",
+                 "Global baseline": percent(rb["fully_correct_among_original_non_abstained"]),
+                 "Corrective RAG": percent(rv["fully_correct_among_original_non_abstained"])},
+            ]), hide_index=True, use_container_width=True)
+            st.caption("AI-assisted qualitative review, not independent human adjudication; conditional correctness is not overall accuracy.")
+        except (KeyError, TypeError):
+            st.caption("Optional review file has an unexpected schema.")
+    elif REVIEW.is_file():
+        st.caption("Optional review file could not be matched to the saved comparison report.")
+    with st.expander("Evaluation limitations"):
+        for limitation in report.get("limitations", []):
+            st.write("• " + str(limitation))
+
+
+def corpus_page(chunks, counts, pages):
+    st.header("Research corpus")
+    if not counts:
+        st.warning("The indexed dataset is not available at data/processed/validated_chunks.json.")
+        return
+    cols = st.columns(3)
+    cols[0].metric("Indexed papers", len(counts))
+    cols[1].metric("Validated chunks", sum(counts.values()))
+    cols[2].metric("Indexed PDF pages", sum(len(p - {None}) for p in pages.values()))
+    st.caption("Browse the existing indexed documents. No new indexing or API requests are performed.")
+    filter_text = st.text_input("Filter by filename", placeholder="e.g. lora").casefold().strip()
+    shown = sorted(n for n in counts if filter_text in n.casefold())
+    if not shown:
+        st.info("No matching research paper.")
+        return
+    st.dataframe(pd.DataFrame([
+        {"Paper": source, "Indexed chunks": counts[source],
+         "Indexed PDF pages": len(pages[source] - {None})}
+        for source in shown
+    ]), hide_index=True, use_container_width=True)
+    paper = st.selectbox("Inspect extracted passages", shown)
+    selected = [x for x in chunks if x.get("source") == paper]
+    page_list = sorted({x["page"] for x in selected if x.get("page") is not None})
+    selected_page = st.selectbox("PDF page", page_list)
+    for chunk in selected:
+        if chunk.get("page") == selected_page:
+            with st.expander(chunk.get("chunk_id", "Passage")):
+                st.text(chunk.get("text", ""))
 
 
 def main():
-    st.set_page_config(page_title="ScholarAI", page_icon="📚", layout="wide")
-    init_state()
-    apply_css()
-    page = sidebar()
-    if page == "Research":
-        research_page()
-    elif page == "Paper library":
-        library_page()
+    st.set_page_config(page_title="ScholarAI | Research workspace", page_icon="📚",
+                       layout="wide", initial_sidebar_state="expanded")
+    st.markdown(CSS, unsafe_allow_html=True)
+    chunks = read_json_if_present(CORPUS)
+    counts, pages = corpus_summary(chunks)
+    with st.sidebar:
+        st.markdown(
+            '<div class="scholar-header"><div class="scholar-mark">S</div>'
+            '<div><div style="font-size:1.35rem;font-weight:700;">ScholarAI</div>'
+            '<div class="scholar-kicker">Research workspace</div></div></div>',
+            unsafe_allow_html=True
+        )
+        st.divider()
+        page = st.radio("Navigate", ("Research assistant", "Benchmark results", "Research corpus"),
+                        label_visibility="collapsed", key="scholar_page")
+        st.divider()
+        st.markdown("**Indexed collection**")
+        st.write(f"{len(counts)} research papers · {sum(counts.values()):,} chunks")
+        st.caption("Hybrid search · Cross-encoder · LangGraph")
+        st.caption("Local retrieval and NLI; submitted questions and retrieved evidence are sent to Gemini.")
+        if st.button("Clear last answer", use_container_width=True,
+                     disabled="scholar_last" not in st.session_state):
+            st.session_state.pop("scholar_last", None)
+            st.rerun()
+    st.markdown(
+        '<div class="scholar-header"><div><div class="scholar-kicker">Research workspace</div>'
+        '<div class="scholar-title">ScholarAI 2.0</div></div></div>',
+        unsafe_allow_html=True
+    )
+    if page == "Research assistant":
+        ask_page()
+    elif page == "Benchmark results":
+        benchmark_page()
     else:
-        evaluation_page()
+        corpus_page(chunks or [], counts, pages)
 
 
 if __name__ == "__main__":
