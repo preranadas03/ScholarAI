@@ -4,6 +4,7 @@ from google.genai import errors
 
 from src.adaptive_search import AdaptiveSearch
 from src.document_scoped_search import DocumentScopedSearch
+from src.source_conditioned_search import SourceConditionedSearch
 from src.answer_reliability import (
     assess_reliability,
     display_reliability
@@ -44,18 +45,27 @@ class RAGPipeline:
         balancing_threshold=DEFAULT_BALANCING_THRESHOLD,
         balancing_hybrid_depth=DEFAULT_HYBRID_DEPTH,
         enable_semantic_verification=True,
-        enable_document_scoped=False
+        enable_document_scoped=False,
+        enable_source_conditioned=False
     ):
 
         print("\n--- INITIALIZING SCHOLARAI ---")
 
-        self.search_engine = (
-            DocumentScopedSearch()
-            if enable_document_scoped
-            else AdaptiveSearch()
-        )
+        if enable_document_scoped and enable_source_conditioned:
+            raise ValueError("Select only one enhanced retrieval mode.")
+
+        if enable_source_conditioned:
+            self.search_engine = SourceConditionedSearch()
+        elif enable_document_scoped:
+            self.search_engine = DocumentScopedSearch()
+        else:
+            self.search_engine = AdaptiveSearch()
+
         self.enable_document_scoped = enable_document_scoped
-        print('Document-scoped retrieval:', enable_document_scoped)
+        self.enable_source_conditioned = enable_source_conditioned
+
+        print("Document-scoped retrieval:", enable_document_scoped)
+        print("Source-conditioned retrieval:", enable_source_conditioned)
 
         self.llm = LLMClient()
 
@@ -227,11 +237,18 @@ class RAGPipeline:
         return result
 
 
-    def answer(self, query, top_k=DEFAULT_TOP_K):
+    def answer(
+        self, query, top_k=DEFAULT_TOP_K,
+        retrieval_override=None, abstention_reason=None,
+        atomic_claims=False
+    ):
 
         response = self._answer_internal(
             query,
-            top_k=top_k
+            top_k=top_k,
+            retrieval_override=retrieval_override,
+            abstention_reason=abstention_reason,
+            atomic_claims=atomic_claims
         )
 
         response["reliability"] = assess_reliability(
@@ -240,7 +257,11 @@ class RAGPipeline:
 
         return response
 
-    def _answer_internal(self, query, top_k=DEFAULT_TOP_K):
+    def _answer_internal(
+        self, query, top_k=DEFAULT_TOP_K,
+        retrieval_override=None, abstention_reason=None,
+        atomic_claims=False
+    ):
 
         query = query.strip()
 
@@ -258,10 +279,15 @@ class RAGPipeline:
 
         # Stage 1: Adaptive retrieval
 
-        retrieval = self.search_engine.search(
-            query,
-            top_k=top_k
-        )
+        if retrieval_override is None:
+            retrieval = self.search_engine.search(query, top_k=top_k)
+        else:
+            retrieval = dict(retrieval_override)
+            if retrieval.get("query") != query:
+                raise ValueError("Precomputed retrieval query does not match.")
+            # Include the precomputed retrieval duration in this pipeline's
+            # timing. The corrective graph separately measures full wall time.
+            start_time -= retrieval["total_time_ms"] / 1000.0
 
         # Stage 2: Evaluate retrieval relevance
 
@@ -284,7 +310,7 @@ class RAGPipeline:
             time.perf_counter() - gate_start
         ) * 1000
 
-        if gate_result["blocked"]:
+        if gate_result["blocked"] or abstention_reason is not None:
 
             return {
                 "query": query,
@@ -328,7 +354,12 @@ class RAGPipeline:
 
                 "llm_called": False,
 
-                "abstention_stage": "relevance_gate",
+                "abstention_stage": (
+                    "relevance_gate" if gate_result["blocked"]
+                    else "evidence_sufficiency"
+                ),
+
+                "abstention_reason": abstention_reason,
 
                 "api_attempts": 0,
 
@@ -366,7 +397,18 @@ class RAGPipeline:
 
         balancing_start = time.perf_counter()
 
-        if self.enable_rank_balancing:
+        if retrieval.get("selection_locked"):
+
+            retrieval = dict(retrieval)
+            retrieval.setdefault("rank_balancing", {
+                "applied": False,
+                "reason": "graph_selection_locked",
+                "original_count": len(retrieval["results"]),
+                "final_count": len(retrieval["results"]),
+                "additional_chunks": 0
+            })
+
+        elif self.enable_rank_balancing:
 
             retrieval = apply_rank_balancing(
                 retrieval,
@@ -491,6 +533,18 @@ class RAGPipeline:
             query,
             context_data
         )
+
+        if atomic_claims:
+            prompt_data["system_instruction"] += (
+                "\n\nUse short, atomic factual claims. Split compound "
+                "claims, cite each claim separately, and cite the smallest "
+                "set of passages that directly supports it. Each factual "
+                "sentence or bullet must name its subject explicitly, so "
+                "it is understandable and checkable in isolation. Avoid "
+                "unresolved pronouns such as it, they, and this mechanism. "
+                "Cover all essential requested points using concise wording; "
+                "do not add optional details not needed to answer the question."
+            )
 
         context_time = (
             time.perf_counter() - context_start
@@ -925,10 +979,15 @@ def display_response(response):
     print("=" * 70)
 
 
-def interactive_rag(enable_document_scoped=False, top_k=DEFAULT_TOP_K):
+def interactive_rag(
+    enable_document_scoped=False,
+    top_k=DEFAULT_TOP_K,
+    enable_source_conditioned=False
+):
 
     pipeline = RAGPipeline(
-        enable_document_scoped=enable_document_scoped
+        enable_document_scoped=enable_document_scoped,
+        enable_source_conditioned=enable_source_conditioned
     )
 
     print("\nAsk questions about the research papers.")
@@ -998,7 +1057,9 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="ScholarAI")
-    parser.add_argument("--document-scoped", action="store_true")
+    retrieval_modes = parser.add_mutually_exclusive_group()
+    retrieval_modes.add_argument("--document-scoped", action="store_true")
+    retrieval_modes.add_argument("--source-conditioned", action="store_true")
     parser.add_argument("--top-k", type=int, default=DEFAULT_TOP_K)
     args = parser.parse_args()
 
@@ -1007,5 +1068,6 @@ if __name__ == "__main__":
 
     interactive_rag(
         enable_document_scoped=args.document_scoped,
-        top_k=args.top_k
+        top_k=args.top_k,
+        enable_source_conditioned=args.source_conditioned
     )
